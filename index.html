@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أجواء — حجز تذاكر الخطوط الجوية الداخلية</title>
+  <meta name="description" content="أجواء — تطبيق سلس وحديث لحجز تذاكر الخطوط الجوية الداخلية في الجزائر، مع مقارنة أسعار، خريطة مسارات تفاعلية، اختيار المقعد، وتذكرة إلكترونية قابلة للطباعة." />
+  <meta property="og:title" content="أجواء — حجز تذاكر الخطوط الجوية الداخلية" />
+  <meta property="og:description" content="قارن مواعيد وأسعار الرحلات بين 14 مطاراً جزائرياً، اختر مقعدك المفضل، واحصل على تذكرتك الإلكترونية فوراً." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230284c7'/%3E%3Cpath d='M22.5 23.8 20.5 14l4.2-4.2C25.5 9 26 7.5 25.5 6.8c-.7-.5-2.2 0-3 1L18.3 12 8.5 10c-.6-.1-1 .1-1.3.6l-.3.6c-.2.6-.1 1.2.3 1.5l7.2 3.3-2.5 3.6H8.2l-1.1 1.1 3.6 2.4 2.4 3.6 1.1-1.1v-3.7l3.6-2.5 3.3 7.2c.3.4.9.5 1.5.3l.6-.3c.5-.3.7-.7.6-1.3z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f4f7fb;
+      --content: #f4f7fb;
+      --card: #ffffff;
+      --sidebar: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #dfe6ef;
+      --foreground: #0f172a;
+      --muted-foreground: #52627a;
+      --placeholder: #7a8aa0;
+      --primary: #0369a1;
+      --primary-foreground: #ffffff;
+      --secondary: #e2edf7;
+      --secondary-foreground: #0c4a6e;
+      --accent: #0ea5e9;
+      --link: #0284c7;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #0284c7;
+      --chart-2: #0d9488;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #0b1220;
+      --content: #0b1220;
+      --card: #121b2e;
+      --sidebar: #121b2e;
+      --card-border: #1e2d47;
+      --border: #23334f;
+      --foreground: #eef3fb;
+      --muted-foreground: #96a8c4;
+      --placeholder: #6e82a3;
+      --primary: #38bdf8;
+      --primary-foreground: #062133;
+      --secondary: #1b2a44;
+      --secondary-foreground: #e0f2fe;
+      --accent: #0ea5e9;
+      --link: #38bdf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #38bdf8;
+      --chart-2: #2dd4bf;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Smooth view transitions */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .animate-in {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-spin-slow {
+      animation: spin 0.9s linear infinite;
+    }
+
+    /* Surface helpers using injected semantic theme variables */
+    .tint-primary {
+      background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+    }
+    .tint-primary-strong {
+      background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+    .tint-success {
+      background-color: color-mix(in srgb, var(--success) 13%, transparent);
+    }
+    .tint-warning {
+      background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+    }
+    .tint-error {
+      background-color: color-mix(in srgb, var(--error) 12%, transparent);
+    }
+    .tint-secondary {
+      background-color: color-mix(in srgb, var(--secondary) 55%, var(--card));
+    }
+    .surface-header {
+      background-color: color-mix(in srgb, var(--card) 92%, transparent);
+    }
+    .surface-overlay {
+      background-color: color-mix(in srgb, var(--background) 78%, transparent);
+    }
+    .surface-subtle-bg {
+      background-color: color-mix(in srgb, var(--background) 55%, var(--card));
+    }
+    .surface-stub {
+      background-color: color-mix(in srgb, var(--background) 45%, var(--card));
+    }
+    .border-primary-soft {
+      border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+    }
+    .border-success-soft {
+      border-color: color-mix(in srgb, var(--success) 42%, var(--border));
+    }
+    .border-warning-soft {
+      border-color: color-mix(in srgb, var(--warning) 42%, var(--border));
+    }
+    .border-error-soft {
+      border-color: color-mix(in srgb, var(--error) 42%, var(--border));
+    }
+    .hero-surface {
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 0%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%),
+        radial-gradient(ellipse 65% 55% at 90% 15%, color-mix(in srgb, var(--chart-2) 10%, transparent), transparent 68%),
+        var(--card);
+    }
+    .card-elevated {
+      box-shadow: 0 4px 20px -4px color-mix(in srgb, var(--foreground) 8%, transparent);
+    }
+    .card-hover {
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+      box-shadow: 0 8px 24px -6px color-mix(in srgb, var(--foreground) 10%, transparent);
+    }
+
+    /* Boarding pass ticket perforation */
+    .ticket-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .ticket-divider {
+      position: relative;
+      border-top: 2px dashed var(--border);
+    }
+    .ticket-notch {
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: var(--background);
+      border: 1px solid var(--border);
+      transform: translateY(-50%);
+    }
+    .ticket-notch-right {
+      right: -13px;
+    }
+    .ticket-notch-left {
+      left: -13px;
+    }
+
+    @media (min-width: 768px) {
+      .ticket-divider-md {
+        border-top: 0;
+        border-right: 2px dashed var(--border);
+      }
+      .ticket-notch-md-top {
+        top: -13px;
+        right: -13px;
+        left: auto;
+        transform: none;
+      }
+      .ticket-notch-md-bottom {
+        top: auto;
+        bottom: -13px;
+        right: -13px;
+        left: auto;
+        transform: none;
+      }
+    }
+
+    /* Seat styling */
+    .seat-btn {
+      width: 34px;
+      height: 36px;
+      border-radius: 8px 8px 5px 5px;
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .seat-btn:hover:not(:disabled) {
+      transform: scale(1.06);
+      border-color: var(--primary);
+    }
+    .seat-btn.seat-extra {
+      background-color: color-mix(in srgb, var(--chart-2) 14%, var(--background));
+      border-color: color-mix(in srgb, var(--chart-2) 48%, var(--border));
+    }
+    .seat-btn.seat-selected {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+      box-shadow: 0 3px 10px -2px color-mix(in srgb, var(--primary) 50%, transparent);
+    }
+    .seat-btn.seat-occupied {
+      background-color: color-mix(in srgb, var(--muted-foreground) 16%, transparent);
+      border-color: transparent;
+      color: var(--muted-foreground);
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    /* Hide scrollbar cleanly for horizontal strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Focus styles */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Route map interactive lines */
+    .route-line {
+      transition: stroke-opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+    .airport-node {
+      cursor: pointer;
+      transition: transform 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .airport-node:hover {
+      transform: scale(1.18);
+    }
+
+    /* Custom checkbox / toggle polish */
+    input[type="date"] {
+      color-scheme: light dark;
+    }
+
+    /* Print only the boarding pass cleanly */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .print-only-ticket {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        break-inside: avoid;
+      }
+      .ticket-notch {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[var(--primary)] selection:text-[var(--primary-foreground)]">
+
+  <!-- Top Navigation -->
+  <header class="no-print sticky top-0 z-40 border-b border-[var(--border)] surface-header backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-right group shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shadow-sm transition-transform group-hover:scale-105">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </span>
+        <div class="leading-tight">
+          <div class="text-base font-bold tracking-tight text-[var(--foreground)]">أجواء</div>
+          <div class="text-xs text-[var(--muted-foreground)] hidden sm:block">حجز الطيران الداخلي</div>
+        </div>
+      </button>
+
+      <!-- Main Tabs -->
+      <nav aria-label="التنقل الرئيسي" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <button data-nav="search" type="button" class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors">
+          حجز رحلة
+        </button>
+        <button data-nav="routes" type="button" class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors">
+          الوجهات والخريطة
+        </button>
+        <button data-nav="bookings" type="button" class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5">
+          <span>حجوزاتي</span>
+          <span id="bookingsBadge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold inline-flex items-center justify-center tabular-nums">0</span>
+        </button>
+        <button id="themeToggleBtn" type="button" title="تبديل الوضع الفاتح والداكن" aria-label="تبديل الوضع الفاتح والداكن" class="mr-1 w-9 h-9 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] flex items-center justify-center hover:border-[var(--primary)] transition-colors shrink-0">
+          <svg id="themeIconSun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.66 1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <svg id="themeIconMoon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Stepper Bar (shown during booking flow steps 2–5) -->
+  <div id="stepperContainer" class="no-print hidden border-b border-[var(--border)] bg-[var(--card)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 overflow-x-auto no-scrollbar">
+      <ol id="stepperList" class="flex items-center gap-2 sm:gap-4 min-w-max text-xs sm:text-sm"></ol>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ======================= VIEW: SEARCH ======================= -->
+    <section id="view-search" class="animate-in space-y-8">
+      <!-- Hero & Search Card -->
+      <div class="hero-surface border border-[var(--border)] rounded-3xl p-5 sm:p-8 lg:p-10 card-elevated">
+        <div class="max-w-2xl mb-6 sm:mb-8">
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[var(--foreground)] leading-snug mb-2.5">
+            احجز رحلتك الداخلية بكل سهولة وسلاسة
+          </h1>
+          <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
+            قارن مواعيد وأسعار الرحلات بين 14 مطاراً جزائرياً، اختر مقعدك المفضل، واحصل على تذكرتك الإلكترونية فوراً.
+          </p>
+        </div>
+
+        <!-- Search Form -->
+        <form id="searchForm" class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <!-- Trip Type & Cabin Row -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-xl bg-[var(--card)] border border-[var(--border)]" role="tablist" aria-label="نوع الرحلة">
+              <button type="button" id="tripOneWay" data-trip="oneway" class="trip-toggle px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                ذهاب فقط
+              </button>
+              <button type="button" id="tripRoundTrip" data-trip="roundtrip" class="trip-toggle px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                ذهاب وعودة
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="cabinSelect" class="sr-only">الدرجة</label>
+              <select id="cabinSelect" class="h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs sm:text-sm font-medium text-[var(--foreground)] cursor-pointer">
+                <option value="economy">الدرجة الاقتصادية</option>
+                <option value="business">درجة الأعمال</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Fields Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <!-- Origin + Swap + Destination -->
+            <div class="md:col-span-5 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2 items-end relative">
+              <div class="space-y-1.5 min-w-0">
+                <label for="originSelect" class="block text-xs font-semibold text-[var(--muted-foreground)]">من (المغادرة)</label>
+                <div class="relative">
+                  <select id="originSelect" class="w-full h-12 pr-3 pl-8 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] appearance-none cursor-pointer hover:border-[var(--primary)] transition-colors"></select>
+                  <svg class="w-4 h-4 text-[var(--muted-foreground)] pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+              </div>
+
+              <button id="swapAirportsBtn" type="button" title="تبديل المطارين" aria-label="تبديل مطار المغادرة ومطار الوصول" class="h-10 w-10 sm:mb-1 mx-auto rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] flex items-center justify-center hover:border-[var(--primary)] hover:text-[var(--primary)] transition-all active:scale-95 shrink-0">
+                <svg id="swapIcon" class="w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>
+                </svg>
+              </button>
+
+              <div class="space-y-1.5 min-w-0">
+                <label for="destSelect" class="block text-xs font-semibold text-[var(--muted-foreground)]">إلى (الوجهة)</label>
+                <div class="relative">
+                  <select id="destSelect" class="w-full h-12 pr-3 pl-8 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] appearance-none cursor-pointer hover:border-[var(--primary)] transition-colors"></select>
+                  <svg class="w-4 h-4 text-[var(--muted-foreground)] pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dates -->
+            <div id="datesGrid" class="md:col-span-4 grid grid-cols-1 gap-2">
+              <div class="space-y-1.5">
+                <label for="departDate" class="block text-xs font-semibold text-[var(--muted-foreground)]">تاريخ المغادرة</label>
+                <input id="departDate" type="date" class="w-full h-12 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] tabular-nums hover:border-[var(--primary)] transition-colors" />
+              </div>
+              <div id="returnDateWrap" class="hidden space-y-1.5">
+                <label for="returnDate" class="block text-xs font-semibold text-[var(--muted-foreground)]">تاريخ العودة</label>
+                <input id="returnDate" type="date" class="w-full h-12 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] tabular-nums hover:border-[var(--primary)] transition-colors" />
+              </div>
+            </div>
+
+            <!-- Passengers & Search Button -->
+            <div class="md:col-span-3 grid grid-cols-2 md:grid-cols-1 gap-2 relative">
+              <div class="space-y-1.5 relative">
+                <span class="block text-xs font-semibold text-[var(--muted-foreground)]">المسافرون</span>
+                <button id="paxTrigger" type="button" aria-expanded="false" class="w-full h-12 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] flex items-center justify-between hover:border-[var(--primary)] transition-colors">
+                  <span id="paxLabel" class="truncate">1 بالغ</span>
+                  <svg class="w-4 h-4 text-[var(--muted-foreground)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </button>
+                <!-- Passengers Popover -->
+                <div id="paxPopover" class="hidden absolute top-full mt-2 right-0 left-0 sm:left-auto sm:w-64 z-30 p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] card-elevated space-y-3.5">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="text-sm font-semibold text-[var(--foreground)]">بالغون</div>
+                      <div class="text-xs text-[var(--muted-foreground)]">12 سنة فأكثر</div>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <button type="button" data-pax-dec="adults" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold hover:border-[var(--primary)] transition-colors">−</button>
+                      <span id="adultsCount" class="w-5 text-center font-bold tabular-nums text-sm">1</span>
+                      <button type="button" data-pax-inc="adults" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold hover:border-[var(--primary)] transition-colors">+</button>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between pt-2.5 border-t border-[var(--border)]">
+                    <div>
+                      <div class="text-sm font-semibold text-[var(--foreground)]">أطفال</div>
+                      <div class="text-xs text-[var(--muted-foreground)]">من 2 إلى 11 سنة (خصم 25%)</div>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <button type="button" data-pax-dec="children" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold hover:border-[var(--primary)] transition-colors">−</button>
+                      <span id="childrenCount" class="w-5 text-center font-bold tabular-nums text-sm">0</span>
+                      <button type="button" data-pax-inc="children" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold hover:border-[var(--primary)] transition-colors">+</button>
+                    </div>
+                  </div>
+                  <button type="button" id="paxDoneBtn" class="w-full h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">تم</button>
+                </div>
+              </div>
+
+              <button id="searchSubmitBtn" type="submit" class="self-end h-12 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition-all shadow-sm">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <span>ابحث عن الرحلات</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="searchError" class="hidden text-xs font-medium text-[var(--error)] pt-1"></p>
+
+          <!-- Quick route chips -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">مسارات سريعة:</span>
+            <button type="button" data-quick="ALG-ORN" class="quick-chip px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors">الجزائر ⇄ وهران</button>
+            <button type="button" data-quick="ALG-CZL" class="quick-chip px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors">الجزائر ⇄ قسنطينة</button>
+            <button type="button" data-quick="ALG-TMR" class="quick-chip px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors">الجزائر ⇄ تمنراست</button>
+            <button type="button" data-quick="ALG-AAE" class="quick-chip px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors">الجزائر ⇄ عنابة</button>
+            <button type="button" data-quick="ORN-AAE" class="quick-chip px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors">وهران ⇄ عنابة</button>
+          </div>
+        </form>
+
+        <!-- Minimal Value Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-5 border-t border-[var(--border)] text-xs sm:text-sm">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl tint-primary text-[var(--primary)] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <div>
+              <div class="font-semibold text-[var(--foreground)]">أسعار شفافة بالدينار</div>
+              <div class="text-xs text-[var(--muted-foreground)]">شاملة الضرائب والأمتعة الأساسية</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl tint-success text-[var(--success)] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+            </span>
+            <div>
+              <div class="font-semibold text-[var(--foreground)]">حجز فوري وتذكرة جاهزة</div>
+              <div class="text-xs text-[var(--muted-foreground)]">بطاقة صعود رقمية قابلة للطباعة</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl tint-warning text-[var(--warning)] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <div>
+              <div class="font-semibold text-[var(--foreground)]">دفع محلي مرن</div>
+              <div class="text-xs text-[var(--muted-foreground)]">الذهبية، CIB، أو الدفع في الوكالة</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popular Routes Cards -->
+      <div class="space-y-4">
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">أشهر الوجهات الداخلية</h2>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">اضغط على أي وجهة لاستعراض الرحلات المتاحة فوراً</p>
+          </div>
+          <button type="button" id="openRoutesMapBtn" class="text-xs sm:text-sm font-semibold text-[var(--link)] hover:underline whitespace-nowrap">
+            استكشف الخريطة ←
+          </button>
+        </div>
+
+        <div id="popularRoutesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW: ROUTES MAP ======================= -->
+    <section id="view-routes" class="hidden animate-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-[var(--foreground)]">شبكة الوجهات الداخلية</h1>
+          <p class="text-sm text-[var(--muted-foreground)] mt-1">اختر مطاراً من الخريطة أو صفّ حسب المنطقة لاكتشاف الرحلات المباشرة.</p>
+        </div>
+        <div id="regionFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-region="all" class="region-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors">الكل</button>
+          <button type="button" data-region="north" class="region-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors">الشمال والساحل</button>
+          <button type="button" data-region="east" class="region-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors">الشرق</button>
+          <button type="button" data-region="west" class="region-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors">الغرب</button>
+          <button type="button" data-region="south" class="region-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors">الجنوب والصحراء</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Interactive SVG Network Map -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm font-bold text-[var(--foreground)]">خريطة المسارات الجوية</span>
+            <span id="mapSelectedHint" class="text-xs text-[var(--muted-foreground)]">مركز الانطلاق: الجزائر (ALG)</span>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <svg id="algeriaMapSvg" viewBox="0 0 600 500" class="w-full h-auto max-h-[460px]" role="img" aria-label="خريطة تفاعلية لمطارات الجزائر الداخلية"></svg>
+          </div>
+        </div>
+
+        <!-- Selected Hub Routes List -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+            <div>
+              <h2 id="hubTitle" class="text-base font-bold text-[var(--foreground)]">رحلات من الجزائر (ALG)</h2>
+              <p id="hubSubtitle" class="text-xs text-[var(--muted-foreground)]">اضغط على أي مدينة لبدء الحجز</p>
+            </div>
+            <span id="hubCountBadge" class="px-2.5 py-1 rounded-full text-xs font-bold tint-primary text-[var(--primary)] tabular-nums"></span>
+          </div>
+          <div id="hubRoutesList" class="space-y-2.5 max-h-[400px] overflow-y-auto pl-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW: RESULTS ======================= -->
+    <section id="view-results" class="hidden animate-in space-y-5">
+      <!-- Compact Search Summary Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div id="resultsRouteTitle" class="text-base sm:text-lg font-bold text-[var(--foreground)] flex items-center gap-2"></div>
+          <span class="text-[var(--muted-foreground)] hidden sm:inline">•</span>
+          <div id="resultsMeta" class="text-xs sm:text-sm text-[var(--muted-foreground)]"></div>
+        </div>
+        <button id="editSearchBtn" type="button" class="self-start sm:self-auto px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
+          تعديل البحث
+        </button>
+      </div>
+
+      <!-- Round-trip Leg Selection Banner -->
+      <div id="outboundSelectedBanner" class="hidden bg-[var(--card)] border border-primary-soft tint-primary rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm space-y-0.5">
+          <div class="font-bold text-[var(--primary)]">✓ تم اختيار رحلة الذهاب</div>
+          <div id="outboundSummaryText" class="text-[var(--foreground)] font-medium"></div>
+        </div>
+        <button id="changeOutboundBtn" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold hover:border-[var(--primary)] transition-colors">
+          تغيير رحلة الذهاب
+        </button>
+      </div>
+
+      <!-- Leg Heading -->
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="legHeading" class="text-lg font-bold text-[var(--foreground)]">اختر رحلة الذهاب</h2>
+        <span id="resultsCount" class="text-xs sm:text-sm text-[var(--muted-foreground)] tabular-nums"></span>
+      </div>
+
+      <!-- 5-Day Fare Calendar Strip -->
+      <div class="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-1" id="dateFareStrip"></div>
+
+      <!-- Filter & Sort Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Sort Tabs -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="text-xs text-[var(--muted-foreground)] ml-1 shrink-0">الترتيب:</span>
+          <button type="button" data-sort="cheapest" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors">الأرخص</button>
+          <button type="button" data-sort="fastest" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors">الأقصر مدة</button>
+          <button type="button" data-sort="earliest" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors">الأبكر موعداً</button>
+        </div>
+
+        <!-- Airline & Time Filters -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="airlineFilter" aria-label="تصفية حسب الشركة" class="h-9 px-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">
+            <option value="all">جميع الشركات</option>
+            <option value="AH">الخطوط الجوية الجزائرية</option>
+            <option value="SF">طيران الطاسيلي</option>
+          </select>
+
+          <select id="timeFilter" aria-label="تصفية حسب وقت الإقلاع" class="h-9 px-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">
+            <option value="all">كل الأوقات</option>
+            <option value="morning">صباحاً (قبل 12:00)</option>
+            <option value="afternoon">ظهراً (12:00 – 18:00)</option>
+            <option value="evening">مساءً (بعد 18:00)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Flight Results List -->
+      <div id="flightsList" class="space-y-3"></div>
+    </section>
+
+    <!-- ======================= VIEW: SEAT & PASSENGER ======================= -->
+    <section id="view-details" class="hidden animate-in space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-[var(--foreground)]">المقاعد وبيانات المسافرين</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">اختر مقعداً لكل مسافر وأكمل البيانات الأساسية لإصدار التذكرة.</p>
+        </div>
+        <button id="backToResultsBtn" type="button" class="px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold hover:border-[var(--primary)] transition-colors shrink-0">
+          رجوع للرحلات →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Main Column: Seat Map + Passenger Forms -->
+        <div class="lg:col-span-8 space-y-5">
+          <!-- Seat Map Card -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold text-[var(--foreground)]">اختيار المقعد (رحلة الذهاب)</h2>
+                <p id="seatMapAircraftInfo" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+              </div>
+              <button type="button" id="skipSeatBtn" class="text-xs font-semibold text-[var(--link)] hover:underline">
+                تخطي (تعيين تلقائي مجاني)
+              </button>
+            </div>
+
+            <!-- Active Passenger Switcher (if multiple) -->
+            <div id="seatPassengerTabs" class="flex flex-wrap items-center gap-2"></div>
+
+            <!-- Seat Legend -->
+            <div class="flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)] py-2 border-y border-[var(--border)]">
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-[var(--border)] bg-[var(--background)] inline-block"></span>متاح (مجاني)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-[var(--chart-2)] inline-block" style="background-color: color-mix(in srgb, var(--chart-2) 14%, var(--background));"></span>مساحة إضافية (+1,200 دج)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-[var(--primary)] inline-block"></span>مقعدك المختار</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded inline-block" style="background-color: color-mix(in srgb, var(--muted-foreground) 18%, transparent);"></span>محجوز</span>
+            </div>
+
+            <!-- Aircraft Fuselage Container -->
+            <div class="overflow-x-auto pb-2">
+              <div id="seatMapGrid" class="mx-auto w-fit px-4 py-5 rounded-3xl border border-[var(--border)] bg-[var(--background)] space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Passenger Form Card -->
+          <form id="passengerForm" class="space-y-4" novalidate>
+            <div id="passengerFieldsContainer" class="space-y-4"></div>
+
+            <!-- Contact Info -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+              <div>
+                <h2 class="text-base font-bold text-[var(--foreground)]">بيانات التواصل واستلام التذكرة</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">سنرسل التذكرة الإلكترونية وتحديثات الرحلة إلى هذه البيانات.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label for="contactEmail" class="block text-xs font-semibold text-[var(--muted-foreground)]">البريد الإلكتروني *</label>
+                  <input id="contactEmail" type="email" dir="ltr" placeholder="name@example.com" class="w-full h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]" />
+                </div>
+                <div class="space-y-1.5">
+                  <label for="contactPhone" class="block text-xs font-semibold text-[var(--muted-foreground)]">رقم الهاتف (الجزائر) *</label>
+                  <input id="contactPhone" type="tel" dir="ltr" placeholder="+213 550 12 34 56" class="w-full h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] tabular-nums" />
+                </div>
+              </div>
+              <p id="passengerError" class="hidden text-xs font-semibold text-[var(--error)]"></p>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sticky Summary Sidebar -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          <div id="detailsSummaryCard" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4"></div>
+          <button id="continueToPaymentBtn" type="button" class="w-full h-12 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold hover:opacity-90 active:scale-[0.99] transition-all shadow-sm">
+            المتابعة إلى الدفع ←
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW: PAYMENT ======================= -->
+    <section id="view-payment" class="hidden animate-in space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-[var(--foreground)]">إتمام الدفع وتأكيد الحجز</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">اختر طريقة الدفع المناسبة لك — هذه بيئة تجريبية آمنة ولا يتم خصم أي مبلغ حقيقي.</p>
+        </div>
+        <button id="backToDetailsBtn" type="button" class="px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold hover:border-[var(--primary)] transition-colors shrink-0">
+          تعديل البيانات →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-5">
+          <!-- Payment Methods -->
+          <div class="space-y-3">
+            <h2 class="text-base font-bold text-[var(--foreground)]">طريقة الدفع</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button type="button" data-pay="edahabia" class="pay-method-btn p-4 rounded-xl border text-right transition-all space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-[var(--foreground)]">الذهبية</span>
+                  <span class="w-4 h-4 rounded-full border-2 pay-radio"></span>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)]">بريد الجزائر (Edahabia)</div>
+              </button>
+              <button type="button" data-pay="cib" class="pay-method-btn p-4 rounded-xl border text-right transition-all space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-[var(--foreground)]">بطاقة CIB</span>
+                  <span class="w-4 h-4 rounded-full border-2 pay-radio"></span>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)]">البطاقة البنكية الوطنية</div>
+              </button>
+              <button type="button" data-pay="agency" class="pay-method-btn p-4 rounded-xl border text-right transition-all space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-[var(--foreground)]">الدفع في الوكالة</span>
+                  <span class="w-4 h-4 rounded-full border-2 pay-radio"></span>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)]">حجز مؤقت لمدة 24 ساعة</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card Form -->
+          <div id="cardPaymentForm" class="space-y-4 pt-2 border-t border-[var(--border)]">
+            <div class="space-y-1.5">
+              <label for="cardHolder" class="block text-xs font-semibold text-[var(--muted-foreground)]">اسم صاحب البطاقة</label>
+              <input id="cardHolder" type="text" placeholder="كما يظهر على البطاقة" class="w-full h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="cardNumber" class="block text-xs font-semibold text-[var(--muted-foreground)]">رقم البطاقة (تجريبي)</label>
+              <input id="cardNumber" type="text" inputmode="numeric" dir="ltr" maxlength="19" placeholder="6280 5100 0000 0000" class="w-full h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] tabular-nums tracking-wider" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <label for="cardExpiry" class="block text-xs font-semibold text-[var(--muted-foreground)]">تاريخ الانتهاء</label>
+                <input id="cardExpiry" type="text" inputmode="numeric" dir="ltr" maxlength="5" placeholder="08/28" class="w-full h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] tabular-nums" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="cardCvv" class="block text-xs font-semibold text-[var(--muted-foreground)]">رمز الأمان (CVV)</label>
+                <input id="cardCvv" type="text" inputmode="numeric" dir="ltr" maxlength="4" placeholder="123" class="w-full h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] tabular-nums" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Agency Info -->
+          <div id="agencyPaymentNote" class="hidden rounded-xl border border-warning-soft tint-warning p-4 text-xs sm:text-sm text-[var(--foreground)] space-y-1">
+            <div class="font-bold">تأكيد الحجز المؤقت</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">سيتم إصدار رمز حجز صالح لمدة 24 ساعة يمكنك من خلاله سداد القيمة نقداً في أقرب وكالة للخطوط الجوية أو عبر مكتب البريد.</p>
+          </div>
+
+          <p id="paymentError" class="hidden text-xs font-semibold text-[var(--error)]"></p>
+
+          <button id="confirmPayBtn" type="button" class="w-full h-12 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition-all shadow-sm">
+            <span id="confirmPayText">تأكيد الحجز وإصدار التذكرة</span>
+          </button>
+        </div>
+
+        <aside class="lg:col-span-4 lg:sticky lg:top-20">
+          <div id="paymentSummaryCard" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW: TICKET / CONFIRMATION ======================= -->
+    <section id="view-ticket" class="hidden animate-in space-y-6">
+      <div id="ticketHeaderBanner" class="no-print bg-[var(--card)] border border-success-soft tint-success rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <span class="w-10 h-10 rounded-full bg-[var(--success)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+          <div>
+            <h1 id="ticketBannerTitle" class="text-lg sm:text-xl font-bold text-[var(--foreground)]">تم تأكيد حجزك بنجاح!</h1>
+            <p id="ticketBannerSubtitle" class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-xs text-[var(--muted-foreground)]">رقم الحجز:</span>
+          <button id="copyPnrBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-sm font-bold text-[var(--foreground)] tracking-wider hover:border-[var(--primary)] transition-colors flex items-center gap-1.5">
+            <span id="ticketPnrCode"></span>
+            <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ticket Switchers (Leg & Passenger) -->
+      <div id="ticketSwitchers" class="no-print flex flex-wrap items-center justify-between gap-3"></div>
+
+      <!-- Boarding Pass Card -->
+      <div id="boardingPassContainer"></div>
+
+      <!-- Actions -->
+      <div class="no-print flex flex-wrap items-center gap-3 pt-2">
+        <button id="printTicketBtn" type="button" class="h-11 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold flex items-center gap-2 hover:opacity-90 transition-all">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>طباعة التذكرة</span>
+        </button>
+        <button id="goToBookingsBtn" type="button" class="h-11 px-5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
+          عرض في حجوزاتي
+        </button>
+        <button id="newBookingBtn" type="button" class="h-11 px-5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
+          حجز رحلة جديدة
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW: MY BOOKINGS ======================= -->
+    <section id="view-bookings" class="hidden animate-in space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-bold text-[var(--foreground)]">حجوزاتي</h1>
+          <p class="text-sm text-[var(--muted-foreground)] mt-0.5">استعرض تذاكرك القادمة أو السابقة، وقم بطباعتها أو إلغائها في أي وقت.</p>
+        </div>
+        <button id="bookingsNewBtn" type="button" class="h-10 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold hover:opacity-90 transition-all">
+          + حجز رحلة جديدة
+        </button>
+      </div>
+
+      <div id="bookingsList" class="space-y-3.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="no-print border-t border-[var(--border)] mt-12 py-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <span>أجواء — نموذج تطبيقي سلس لحجز تذاكر الخطوط الجوية الداخلية في الجزائر</span>
+      <span>الأسعار والمواعيد المعروضة بيانات محاكاة لأغراض العرض</span>
+    </div>
+  </footer>
+
+  <!-- Processing Modal -->
+  <div id="processingOverlay" class="no-print hidden fixed inset-0 z-50 surface-overlay backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 max-w-sm w-full text-center space-y-3 card-elevated">
+      <div class="w-11 h-11 mx-auto rounded-full border-4 border-[var(--border)] border-t-[var(--primary)] animate-spin-slow"></div>
+      <div class="text-base font-bold text-[var(--foreground)]">جاري تأكيد الحجز وإصدار التذكرة</div>
+      <div class="text-xs text-[var(--muted-foreground)]">يرجى الانتظار لحظات...</div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Cancel Modal -->
+  <div id="cancelModal" class="no-print hidden fixed inset-0 z-50 surface-overlay backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 max-w-sm w-full space-y-4 card-elevated animate-in">
+      <h2 id="cancelModalTitle" class="text-base font-bold text-[var(--foreground)]">تأكيد إلغاء الحجز</h2>
+      <p id="cancelModalText" class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed"></p>
+      <div class="flex items-center gap-2.5 pt-1">
+        <button id="confirmCancelBtn" type="button" class="flex-1 h-10 rounded-xl bg-[var(--error)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity">
+          نعم، إلغاء الحجز
+        </button>
+        <button id="dismissCancelBtn" type="button" class="flex-1 h-10 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold hover:border-[var(--primary)] transition-colors">
+          تراجع
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs sm:text-sm font-semibold shadow-lg transition-all"></div>
+
+  <script>
+    (() => {
+      // ================== DOMAIN DATA ==================
+      const AIRPORTS = [
+        { code: "ALG", city: "الجزائر", name: "مطار هواري بومدين", region: "north", x: 308, y: 78 },
+        { code: "ORN", city: "وهران", name: "مطار أحمد بن بلة", region: "west", x: 162, y: 112 },
+        { code: "TLM", city: "تلمسان", name: "مطار مصالي الحاج", region: "west", x: 118, y: 138 },
+        { code: "BJA", city: "بجاية", name: "مطار عبان رمضان", region: "north", x: 374, y: 86 },
+        { code: "CZL", city: "قسنطينة", name: "مطار محمد بوضياف", region: "east", x: 432, y: 98 },
+        { code: "AAE", city: "عنابة", name: "مطار رابح بيطاط", region: "east", x: 492, y: 72 },
+        { code: "BSK", city: "بسكرة", name: "مطار محمد خيضر", region: "east", x: 416, y: 162 },
+        { code: "GHA", city: "غرداية", name: "مطار مفدي زكريا", region: "south", x: 315, y: 205 },
+        { code: "OGX", city: "ورقلة", name: "مطار عين البيضاء", region: "south", x: 392, y: 224 },
+        { code: "CBH", city: "بشار", name: "مطار بودغن بن علي", region: "west", x: 132, y: 242 },
+        { code: "ELG", city: "المنيعة", name: "مطار المنيعة", region: "south", x: 292, y: 268 },
+        { code: "AZR", city: "أدرار", name: "مطار توات الشيخ سيدي محمد", region: "south", x: 196, y: 318 },
+        { code: "TMR", city: "تمنراست", name: "مطار أقنار الحاج باي", region: "south", x: 368, y: 412 },
+        { code: "DJG", city: "جانت", name: "مطار تيسكا", region: "south", x: 505, y: 382 }
+      ];
+
+      const AIRLINES = {
+        AH: { code: "AH", name: "الخطوط الجوية الجزائرية", short: "الجوية الجزائرية", accent: "var(--chart-1)" },
+        SF: { code: "SF", name: "طيران الطاسيلي", short: "الطاسيلي", accent: "var(--chart-2)" }
+      };
+
+      const POPULAR_ROUTES = [
+        { from: "ALG", to: "ORN", tag: "الأكثر طلباً", price: 6900, duration: 65, freq: "6 رحلات يومياً" },
+        { from: "ALG", to: "CZL", tag: "رحلات سريعة", price: 6400, duration: 55, freq: "5 رحلات يومياً" },
+        { from: "ALG", to: "TMR", tag: "سحر الصحراء", price: 14900, duration: 155, freq: "3 رحلات يومياً" },
+        { from: "ALG", to: "AAE", tag: "الساحل الشرقي", price: 7200, duration: 60, freq: "4 رحلات يومياً" },
+        { from: "ALG", to: "DJG", tag: "رحلة استكشاف", price: 16200, duration: 165, freq: "رحلتان يومياً" },
+        { from: "ORN", to: "AAE", tag: "ربط شرق - غرب", price: 10800, duration: 95, freq: "رحلتان يومياً" }
+      ];
+
+      const PROMO_CODES = {
+        AJWAA10: { discount: 0.1, label: "خصم ترحيبي 10%" },
+        SAFAR15: { discount: 0.15, label: "خصم المسافر 15%" }
+      };
+
+      const EXTRA_SEAT_FEE = 1200;
+      const STORAGE_KEY = "ajwaa_domestic_bookings_v1";
+
+      // ================== DATE HELPERS ==================
+      function toIsoDate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDays(iso, days) {
+        const [y, m, d] = iso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + days);
+        return toIsoDate(dt);
+      }
+
+      function formatArabicDate(iso, withWeekday = true) {
+        if (!iso) return "";
+        const [y, m, d] = iso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        try {
+          return new Intl.DateTimeFormat("ar-DZ", {
+            weekday: withWeekday ? "short" : undefined,
+            day: "numeric",
+            month: "short"
+          }).format(dt);
+        } catch {
+          return iso;
+        }
+      }
+
+      function formatArabicDateLong(iso) {
+        if (!iso) return "";
+        const [y, m, d] = iso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        try {
+          return new Intl.DateTimeFormat("ar-DZ", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          }).format(dt);
+        } catch {
+          return iso;
+        }
+      }
+
+      function formatPrice(val) {
+        return `${Math.round(val).toLocaleString("en-US")} دج`;
+      }
+
+      function formatDuration(mins) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h === 0) return `${m} د`;
+        if (m === 0) return `${h} س`;
+        return `${h} س ${m} د`;
+      }
+
+      function getAirport(code) {
+        return AIRPORTS.find(a => a.code === code) || AIRPORTS[0];
+      }
+
+      function seededHash(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return Math.abs(h);
+      }
+
+      function calcDistanceKm(a1, a2) {
+        const dx = (a1.x - a2.x) * 3.1;
+        const dy = (a1.y - a2.y) * 3.6;
+        return Math.max(180, Math.round(Math.sqrt(dx * dx + dy * dy)));
+      }
+
+      function estimateDuration(a1, a2) {
+        const dist = calcDistanceKm(a1, a2);
+        return Math.round(Math.max(40, Math.min(185, 25 + dist / 8.8)));
+      }
+
+      function estimateBaseFare(a1, a2, dateIso) {
+        const dist = calcDistanceKm(a1, a2);
+        const daySeed = seededHash(`${a1.code}-${a2.code}-${dateIso}`) % 7;
+        const dayFactor = 0.92 + daySeed * 0.04;
+        const raw = (4200 + dist * 7.8) * dayFactor;
+        return Math.round(raw / 100) * 100;
+      }
+
+      // Deterministic flight generator for any route & date
+      function generateFlights(fromCode, toCode, dateIso, cabin) {
+        const a1 = getAirport(fromCode);
+        const a2 = getAirport(toCode);
+        const baseDur = estimateDuration(a1, a2);
+        const baseFare = estimateBaseFare(a1, a2, dateIso);
+        const seed = seededHash(`${fromCode}-${toCode}-${dateIso}`);
+        const count = 5 + (seed % 2); // 5 or 6 flights per day
+        const departSlots = [390, 495, 630, 795, 960, 1145]; // minutes from midnight
+
+        const flights = [];
+        for (let i = 0; i < count; i++) {
+          const fSeed = seededHash(`${fromCode}-${toCode}-${dateIso}-${i}`);
+          const airlineCode = (i + fSeed) % 3 === 0 ? "SF" : "AH";
+          const airline = AIRLINES[airlineCode];
+          const jitter = (fSeed % 35) - 15;
+          const depMins = departSlots[i] + jitter;
+          const dur = baseDur + (airlineCode === "SF" && baseDur < 95 ? 10 : (fSeed % 11) - 5);
+          const arrMins = depMins + dur;
+
+          const depH = String(Math.floor(depMins / 60) % 24).padStart(2, "0");
+          const depM = String(depMins % 60).padStart(2, "0");
+          const arrH = String(Math.floor(arrMins / 60) % 24).padStart(2, "0");
+          const arrM = String(arrMins % 60).padStart(2, "0");
+
+          const aircraft = baseDur > 105
+            ? (airlineCode === "AH" ? "Boeing 737-800" : "Boeing 737-800NG")
+            : (airlineCode === "AH" ? (i % 2 === 0 ? "Boeing 737-600" : "ATR 72-600") : "Dash 8-Q400");
+
+          const colsLayout = aircraft.includes("737") ? ["A", "B", "C", "D", "E", "F"] : ["A", "B", "C", "D"];
+          const rowsCount = aircraft.includes("737") ? 12 : 9;
+
+          const timePriceMult = depMins < 540 || depMins > 1080 ? 0.94 : (depMins >= 720 && depMins <= 960 ? 1.12 : 1.0);
+          const cabinMult = cabin === "business" ? 1.85 : 1.0;
+          const airlineMult = airlineCode === "SF" ? 0.96 : 1.03;
+          const adultPrice = Math.round((baseFare * timePriceMult * cabinMult * airlineMult) / 100) * 100;
+
+          const flightNum = `${airlineCode} ${6100 + (fSeed % 890)}`;
+          const seatsLeft = 2 + (fSeed % 14);
+          const gate = `${["A", "B", "C"][fSeed % 3]}${1 + (fSeed % 12)}`;
+          const terminal = airlineCode === "AH" ? "المحطة 1" : "المحطة 2";
+
+          flights.push({
+            id: `${fromCode}-${toCode}-${dateIso}-${i}`,
+            flightNum,
+            airlineCode,
+            airlineName: airline.name,
+            airlineShort: airline.short,
+            from: fromCode,
+            to: toCode,
+            date: dateIso,
+            depTime: `${depH}:${depM}`,
+            arrTime: `${arrH}:${arrM}`,
+            depMins,
+            duration: dur,
+            adultPrice,
+            cabin,
+            aircraft,
+            colsLayout,
+            rowsCount,
+            seatsLeft,
+            baggage: cabin === "business" ? "30 كغ + 12 كغ يدوية" : "20 كغ + 10 كغ يدوية",
+            refundable: cabin === "business",
+            meal: cabin === "business" ? "وجبة ساخنة ومشروبات" : (dur > 90 ? "وجبة خفيفة ومشروب" : "مشروب مجاني"),
+            gate,
+            terminal
+          });
+        }
+        return flights;
+      }
+
+      // ================== DEFAULT / STORED BOOKINGS ==================
+      function getTodayPlus(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return toIsoDate(d);
+      }
+
+      function loadBookings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch {
+          // ignore storage errors
+        }
+        // Provide one realistic upcoming sample booking so "My Bookings" feels alive immediately
+        const sampleDate = getTodayPlus(5);
+        const sampleFlight = generateFlights("ALG", "CZL", sampleDate, "economy")[1];
+        return [{
+          pnr: "AJW-4K8M2",
+          createdAt: new Date().toISOString(),
+          status: "confirmed",
+          paymentMethod: "edahabia",
+          tripType: "oneway",
+          cabin: "economy",
+          outbound: sampleFlight,
+          inbound: null,
+          passengers: [{
+            title: "السيد",
+            firstName: "أمين",
+            lastName: "بن علي",
+            idNumber: "199400238192",
+            seat: "4A",
+            seatFee: 0,
+            type: "adult"
+          }],
+          contactEmail: "amine.benali@example.dz",
+          contactPhone: "+213 550 12 34 56",
+          subtotal: sampleFlight.adultPrice,
+          taxes: Math.round(sampleFlight.adultPrice * 0.12 / 100) * 100,
+          discount: 0,
+          seatFees: 0,
+          total: sampleFlight.adultPrice + Math.round(sampleFlight.adultPrice * 0.12 / 100) * 100,
+          sample: true
+        }];
+      }
+
+      function saveBookings() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bookings));
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      // ================== APP STATE ==================
+      const state = {
+        activeNav: "search", // search | routes | bookings
+        bookingStep: 1, // 1 search | 2 results | 3 details | 4 payment | 5 ticket
+        tripType: "oneway",
+        from: "ALG",
+        to: "ORN",
+        departDate: getTodayPlus(3),
+        returnDate: getTodayPlus(7),
+        adults: 1,
+        children: 0,
+        cabin: "economy",
+
+        // Results
+        selectingLeg: "outbound", // outbound | inbound
+        flights: [],
+        sortBy: "cheapest",
+        airlineFilter: "all",
+        timeFilter: "all",
+        expandedFlightId: null,
+        selectedOutbound: null,
+        selectedInbound: null,
+
+        // Details
+        passengers: [],
+        activeSeatPaxIdx: 0,
+        contactEmail: "",
+        contactPhone: "",
+        promoInput: "",
+        appliedPromo: null,
+
+        // Payment
+        paymentMethod: "edahabia",
+
+        // Ticket viewer
+        activeBooking: null,
+        ticketLegView: "outbound",
+        ticketPaxIdx: 0,
+
+        // Routes map
+        mapHub: "ALG",
+        mapRegion: "all",
+
+        // Saved bookings
+        bookings: [],
+
+        // Cancel modal
+        pendingCancelPnr: null
+      };
+
+      state.bookings = loadBookings();
+
+      // ================== DOM REFS ==================
+      const $ = id => document.getElementById(id);
+
+      const views = {
+        search: $("view-search"),
+        routes: $("view-routes"),
+        results: $("view-results"),
+        details: $("view-details"),
+        payment: $("view-payment"),
+        ticket: $("view-ticket"),
+        bookings: $("view-bookings")
+      };
+
+      // ================== UTILITIES ==================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+      }
+
+      function generatePnr() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "AJW-";
+        for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+      }
+
+      function getAirlineBadgeHtml(code, size = "md") {
+        const airline = AIRLINES[code];
+        const cls = size === "sm" ? "w-8 h-8 text-xs" : "w-10 h-10 text-xs";
+        const colorStyle = `background-color: color-mix(in srgb, ${airline.accent} 16%, transparent); color: ${airline.accent}; border-color: color-mix(in srgb, ${airline.accent} 32%, transparent);`;
+        return `<span class="${cls} rounded-xl border font-bold inline-flex items-center justify-center shrink-0" style="${colorStyle}">${code}</span>`;
+      }
+
+      function calcPricing() {
+        const outAdult = state.selectedOutbound ? state.selectedOutbound.adultPrice : 0;
+        const inAdult = state.tripType === "roundtrip" && state.selectedInbound ? state.selectedInbound.adultPrice : 0;
+        const combinedAdult = outAdult + inAdult;
+        const adultsCost = combinedAdult * state.adults;
+        const childrenCost = Math.round(combinedAdult * 0.75) * state.children;
+        const subtotal = adultsCost + childrenCost;
+        const seatFees = state.passengers.reduce((sum, p) => sum + (p.seatFee || 0), 0);
+        const taxes = Math.round(subtotal * 0.12 / 100) * 100;
+        const discount = state.appliedPromo ? Math.round((subtotal * state.appliedPromo.discount) / 100) * 100 : 0;
+        const total = Math.max(0, subtotal + seatFees + taxes - discount);
+        return { adultsCost, childrenCost, subtotal, seatFees, taxes, discount, total };
+      }
+
+      function getPassengerCount() {
+        return state.adults + state.children;
+      }
+
+      function initPassengersArray() {
+        const total = getPassengerCount();
+        const next = [];
+        for (let i = 0; i < total; i++) {
+          const type = i < state.adults ? "adult" : "child";
+          const existing = state.passengers[i];
+          if (existing && existing.type === type) {
+            next.push(existing);
+          } else {
+            next.push({
+              title: type === "child" ? "الطفل" : "السيد",
+              firstName: "",
+              lastName: "",
+              idNumber: "",
+              seat: null,
+              seatFee: 0,
+              type
+            });
+          }
+        }
+        state.passengers = next;
+        if (state.activeSeatPaxIdx >= state.passengers.length) state.activeSeatPaxIdx = 0;
+      }
+
+      // ================== NAVIGATION & VIEW SWITCHING ==================
+      function updateNavUI() {
+        document.querySelectorAll(".nav-tab").forEach(btn => {
+          const isActive = btn.dataset.nav === state.activeNav;
+          btn.className = isActive
+            ? "nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors tint-primary text-[var(--primary)]"
+            : "nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]";
+        });
+
+        const badge = $("bookingsBadge");
+        const activeCount = state.bookings.filter(b => b.status === "confirmed").length;
+        if (activeCount > 0) {
+          badge.textContent = String(activeCount);
+          badge.className = "min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold inline-flex items-center justify-center tabular-nums bg-[var(--primary)] text-[var(--primary-foreground)]";
+        } else {
+          badge.classList.add("hidden");
+        }
+      }
+
+      function updateStepperUI() {
+        const container = $("stepperContainer");
+        const list = $("stepperList");
+        if (state.activeNav !== "search" || state.bookingStep <= 1) {
+          container.classList.add("hidden");
+          return;
+        }
+        container.classList.remove("hidden");
+        const steps = [
+          { num: 1, label: "البحث" },
+          { num: 2, label: "اختيار الرحلة" },
+          { num: 3, label: "المقعد والبيانات" },
+          { num: 4, label: "الدفع" },
+          { num: 5, label: "التذكرة" }
+        ];
+        list.innerHTML = steps.map((s, idx) => {
+          const done = state.bookingStep > s.num;
+          const active = state.bookingStep === s.num;
+          const clickable = done && state.bookingStep < 5;
+          const circleCls = done
+            ? "bg-[var(--success)] text-[var(--primary-foreground)]"
+            : active
+              ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+              : "bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]";
+          const labelCls = active ? "text-[var(--foreground)] font-bold" : (done ? "text-[var(--foreground)] font-medium" : "text-[var(--muted-foreground)]");
+          const sep = idx < steps.length - 1
+            ? `<span class="w-5 sm:w-8 h-[1.5px] bg-[var(--border)] shrink-0"></span>`
+            : "";
+          return `
+            <li class="flex items-center gap-2">
+              <button type="button" data-step-jump="${s.num}" ${clickable ? "" : "disabled"} class="flex items-center gap-1.5 ${clickable ? "cursor-pointer hover:opacity-80" : "cursor-default"}">
+                <span class="w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center tabular-nums ${circleCls}">${done ? "✓" : s.num}</span>
+                <span class="${labelCls}">${s.label}</span>
+              </button>
+              ${sep}
+            </li>
+          `;
+        }).join("");
+
+        list.querySelectorAll("[data-step-jump]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const target = Number(btn.dataset.stepJump);
+            if (target === 1) {
+              state.bookingStep = 1;
+              renderCurrentView();
+            } else if (target === 2) {
+              state.bookingStep = 2;
+              renderResults();
+              renderCurrentView();
+            } else if (target === 3 && state.selectedOutbound) {
+              state.bookingStep = 3;
+              renderDetails();
+              renderCurrentView();
+            }
+          });
+        });
+      }
+
+      function renderCurrentView() {
+        Object.values(views).forEach(v => v.classList.add("hidden"));
+        if (state.activeNav === "routes") {
+          views.routes.classList.remove("hidden");
+          renderRoutesMap();
+        } else if (state.activeNav === "bookings") {
+          views.bookings.classList.remove("hidden");
+          renderBookingsList();
+        } else {
+          if (state.bookingStep === 1) views.search.classList.remove("hidden");
+          else if (state.bookingStep === 2) views.results.classList.remove("hidden");
+          else if (state.bookingStep === 3) views.details.classList.remove("hidden");
+          else if (state.bookingStep === 4) views.payment.classList.remove("hidden");
+          else if (state.bookingStep === 5) views.ticket.classList.remove("hidden");
+        }
+        updateNavUI();
+        updateStepperUI();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // ================== SEARCH VIEW ==================
+      function populateAirportSelects() {
+        const opts = AIRPORTS.map(a => `<option value="${a.code}">${a.city} (${a.code})</option>`).join("");
+        $("originSelect").innerHTML = opts;
+        $("destSelect").innerHTML = opts;
+        $("originSelect").value = state.from;
+        $("destSelect").value = state.to;
+      }
+
+      function syncSearchFormUI() {
+        $("originSelect").value = state.from;
+        $("destSelect").value = state.to;
+        $("departDate").value = state.departDate;
+        $("returnDate").value = state.returnDate;
+        $("departDate").min = toIsoDate(new Date());
+        $("returnDate").min = state.departDate;
+        $("cabinSelect").value = state.cabin;
+
+        document.querySelectorAll(".trip-toggle").forEach(btn => {
+          const active = btn.dataset.trip === state.tripType;
+          btn.className = active
+            ? "trip-toggle px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] transition-all"
+            : "trip-toggle px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-all";
+        });
+
+        const isRound = state.tripType === "roundtrip";
+        $("returnDateWrap").classList.toggle("hidden", !isRound);
+        $("datesGrid").classList.toggle("grid-cols-2", isRound);
+        $("datesGrid").classList.toggle("grid-cols-1", !isRound);
+
+        $("adultsCount").textContent = String(state.adults);
+        $("childrenCount").textContent = String(state.children);
+        const parts = [`${state.adults} ${state.adults === 1 ? "بالغ" : state.adults === 2 ? "بالغان" : "بالغين"}`];
+        if (state.children > 0) parts.push(`${state.children} ${state.children === 1 ? "طفل" : state.children === 2 ? "طفلان" : "أطفال"}`);
+        $("paxLabel").textContent = parts.join("، ");
+      }
+
+      function renderPopularRoutes() {
+        const grid = $("popularRoutesGrid");
+        grid.innerHTML = POPULAR_ROUTES.map(r => {
+          const a1 = getAirport(r.from);
+          const a2 = getAirport(r.to);
+          return `
+            <button type="button" data-pop-from="${r.from}" data-pop-to="${r.to}" class="pop-route-card text-right bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 card-hover space-y-3 group w-full">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold tint-primary text-[var(--primary)]">${r.tag}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">${r.freq}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-base font-bold text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors">${a1.city} ← ${a2.city}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">${a1.code} — ${a2.code} · ${formatDuration(r.duration)}</div>
+                </div>
+                <div class="text-left shrink-0">
+                  <div class="text-xs text-[var(--muted-foreground)]">ابتداءً من</div>
+                  <div class="text-base font-bold text-[var(--foreground)] tabular-nums">${formatPrice(r.price)}</div>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".pop-route-card").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.from = btn.dataset.popFrom;
+            state.to = btn.dataset.popTo;
+            syncSearchFormUI();
+            executeSearch();
+          });
+        });
+      }
+
+      function executeSearch() {
+        const errEl = $("searchError");
+        errEl.classList.add("hidden");
+        if (state.from === state.to) {
+          errEl.textContent = "يرجى اختيار مطار وجهة مختلف عن مطار المغادرة.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (!state.departDate) {
+          errEl.textContent = "يرجى تحديد تاريخ المغادرة.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (state.tripType === "roundtrip" && (!state.returnDate || state.returnDate < state.departDate)) {
+          errEl.textContent = "يجب أن يكون تاريخ العودة في نفس يوم المغادرة أو بعده.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        state.selectingLeg = "outbound";
+        state.selectedOutbound = null;
+        state.selectedInbound = null;
+        state.expandedFlightId = null;
+        state.airlineFilter = "all";
+        state.timeFilter = "all";
+        state.sortBy = "cheapest";
+        $("airlineFilter").value = "all";
+        $("timeFilter").value = "all";
+
+        loadFlightsForActiveLeg();
+        state.activeNav = "search";
+        state.bookingStep = 2;
+        renderResults();
+        renderCurrentView();
+      }
+
+      function loadFlightsForActiveLeg() {
+        if (state.selectingLeg === "outbound") {
+          state.flights = generateFlights(state.from, state.to, state.departDate, state.cabin);
+        } else {
+          state.flights = generateFlights(state.to, state.from, state.returnDate, state.cabin);
+        }
+      }
+
+      // ================== RESULTS VIEW ==================
+      function renderDateFareStrip() {
+        const activeDate = state.selectingLeg === "outbound" ? state.departDate : state.returnDate;
+        const fromCode = state.selectingLeg === "outbound" ? state.from : state.to;
+        const toCode = state.selectingLeg === "outbound" ? state.to : state.from;
+        const todayIso = toIsoDate(new Date());
+        const minDate = state.selectingLeg === "inbound" ? state.departDate : todayIso;
+
+        const strip = $("dateFareStrip");
+        const offsets = [-2, -1, 0, 1, 2];
+        strip.innerHTML = offsets.map(off => {
+          const d = addDays(activeDate, off);
+          const disabled = d < minDate;
+          const isSelected = d === activeDate;
+          const minPrice = Math.min(...generateFlights(fromCode, toCode, d, state.cabin).map(f => f.adultPrice));
+          return `
+            <button type="button" data-strip-date="${d}" ${disabled ? "disabled" : ""} class="flex-1 min-w-[106px] px-3 py-2.5 rounded-xl border text-center transition-all ${
+              isSelected
+                ? "border-[var(--primary)] tint-primary text-[var(--primary)]"
+                : disabled
+                  ? "border-[var(--border)] bg-[var(--card)] opacity-40 cursor-not-allowed"
+                  : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-[var(--foreground)]"
+            }">
+              <div class="text-xs font-semibold">${formatArabicDate(d, true)}</div>
+              <div class="text-xs sm:text-sm font-bold tabular-nums mt-0.5 ${isSelected ? "text-[var(--primary)]" : "text-[var(--foreground)]"}">${formatPrice(minPrice)}</div>
+            </button>
+          `;
+        }).join("");
+
+        strip.querySelectorAll("[data-strip-date]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const picked = btn.dataset.stripDate;
+            if (state.selectingLeg === "outbound") {
+              state.departDate = picked;
+              if (state.tripType === "roundtrip" && state.returnDate < picked) {
+                state.returnDate = addDays(picked, 3);
+              }
+            } else {
+              state.returnDate = picked;
+            }
+            syncSearchFormUI();
+            loadFlightsForActiveLeg();
+            renderResults();
+          });
+        });
+      }
+
+      function renderResults() {
+        const aFrom = getAirport(state.from);
+        const aTo = getAirport(state.to);
+        const activeFrom = state.selectingLeg === "outbound" ? aFrom : aTo;
+        const activeTo = state.selectingLeg === "outbound" ? aTo : aFrom;
+        const activeDate = state.selectingLeg === "outbound" ? state.departDate : state.returnDate;
+
+        $("resultsRouteTitle").innerHTML = `
+          <span>${activeFrom.city} <span class="text-[var(--muted-foreground)] font-medium text-sm">(${activeFrom.code})</span></span>
+          <span class="text-[var(--primary)]">←</span>
+          <span>${activeTo.city} <span class="text-[var(--muted-foreground)] font-medium text-sm">(${activeTo.code})</span></span>
+        `;
+
+        const paxTotal = getPassengerCount();
+        $("resultsMeta").textContent = `${formatArabicDateLong(activeDate)} · ${paxTotal} ${paxTotal === 1 ? "مسافر" : "مسافرين"} · ${state.cabin === "business" ? "درجة الأعمال" : "الدرجة الاقتصادية"}`;
+
+        if (state.tripType === "roundtrip" && state.selectingLeg === "inbound" && state.selectedOutbound) {
+          $("outboundSelectedBanner").classList.remove("hidden");
+          const out = state.selectedOutbound;
+          $("outboundSummaryText").textContent = `${out.airlineShort} (${out.flightNum}) · ${aFrom.city} ${out.depTime} ← ${aTo.city} ${out.arrTime} · ${formatArabicDate(out.date)} · ${formatPrice(out.adultPrice)}`;
+          $("legHeading").textContent = "اختر رحلة العودة";
+        } else {
+          $("outboundSelectedBanner").classList.add("hidden");
+          $("legHeading").textContent = state.tripType === "roundtrip" ? "اختر رحلة الذهاب" : "الرحلات المتاحة";
+        }
+
+        renderDateFareStrip();
+
+        // Update sort buttons
+        document.querySelectorAll(".sort-btn").forEach(btn => {
+          const active = btn.dataset.sort === state.sortBy;
+          btn.className = active
+            ? "sort-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+            : "sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)] transition-colors";
+        });
+
+        // Filter & sort
+        let list = [...state.flights];
+        if (state.airlineFilter !== "all") list = list.filter(f => f.airlineCode === state.airlineFilter);
+        if (state.timeFilter === "morning") list = list.filter(f => f.depMins < 720);
+        else if (state.timeFilter === "afternoon") list = list.filter(f => f.depMins >= 720 && f.depMins < 1080);
+        else if (state.timeFilter === "evening") list = list.filter(f => f.depMins >= 1080);
+
+        if (state.sortBy === "cheapest") list.sort((a, b) => a.adultPrice - b.adultPrice);
+        else if (state.sortBy === "fastest") list.sort((a, b) => a.duration - b.duration);
+        else if (state.sortBy === "earliest") list.sort((a, b) => a.depMins - b.depMins);
+
+        $("resultsCount").textContent = `${list.length} رحلة`;
+
+        const container = $("flightsList");
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center space-y-3">
+              <div class="text-base font-bold text-[var(--foreground)]">لا توجد رحلات مطابقة للفلاتر الحالية</div>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">جرّب إزالة التصفية أو اختيار يوم آخر من الشريط العلوي.</p>
+              <button type="button" id="resetFiltersBtn" class="px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:border-[var(--primary)]">إظهار كل الرحلات</button>
+            </div>
+          `;
+          $("resetFiltersBtn").addEventListener("click", () => {
+            state.airlineFilter = "all";
+            state.timeFilter = "all";
+            $("airlineFilter").value = "all";
+            $("timeFilter").value = "all";
+            renderResults();
+          });
+          return;
+        }
+
+        const minPrice = Math.min(...list.map(f => f.adultPrice));
+
+        container.innerHTML = list.map(f => {
+          const isBest = f.adultPrice === minPrice;
+          const isExpanded = state.expandedFlightId === f.id;
+          const lowSeats = f.seatsLeft <= 5;
+          return `
+            <article class="bg-[var(--card)] border ${isBest ? "border-primary-soft" : "border-[var(--border)]"} rounded-2xl overflow-hidden transition-all">
+              <div class="p-4 sm:p-5 flex flex-col md:flex-row md:items-center gap-4">
+                <!-- Airline Info -->
+                <div class="flex items-center gap-3 md:w-48 shrink-0">
+                  ${getAirlineBadgeHtml(f.airlineCode)}
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-[var(--foreground)] truncate">${f.airlineShort}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] tabular-nums">${f.flightNum} · ${f.aircraft}</div>
+                  </div>
+                </div>
+
+                <!-- Timeline -->
+                <div class="flex-1 flex items-center justify-between gap-3 sm:gap-5">
+                  <div class="text-right shrink-0">
+                    <div class="text-lg sm:text-xl font-bold text-[var(--foreground)] tabular-nums leading-none">${f.depTime}</div>
+                    <div class="text-xs font-semibold text-[var(--muted-foreground)] mt-1">${f.from}</div>
+                  </div>
+
+                  <div class="flex-1 flex flex-col items-center gap-1 min-w-[90px]">
+                    <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${formatDuration(f.duration)}</span>
+                    <div class="w-full flex items-center gap-1">
+                      <span class="w-2 h-2 rounded-full border-2 border-[var(--primary)] shrink-0"></span>
+                      <span class="flex-1 border-t-2 border-dashed border-[var(--border)]"></span>
+                      <svg class="w-4 h-4 text-[var(--primary)] shrink-0 -rotate-90" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                    </div>
+                    <span class="text-xs font-medium text-[var(--success)]">مباشرة</span>
+                  </div>
+
+                  <div class="text-left shrink-0">
+                    <div class="text-lg sm:text-xl font-bold text-[var(--foreground)] tabular-nums leading-none">${f.arrTime}</div>
+                    <div class="text-xs font-semibold text-[var(--muted-foreground)] mt-1">${f.to}</div>
+                  </div>
+                </div>
+
+                <!-- Price & CTA -->
+                <div class="flex md:flex-col items-center md:items-end justify-between gap-2 pt-3 md:pt-0 border-t md:border-t-0 md:border-r border-[var(--border)] md:pr-5 md:w-44 shrink-0">
+                  <div class="text-right md:text-left">
+                    ${isBest ? `<span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold tint-success text-[var(--success)] mb-1">أفضل سعر</span>` : ""}
+                    <div class="text-lg sm:text-xl font-bold text-[var(--foreground)] tabular-nums leading-tight">${formatPrice(f.adultPrice)}</div>
+                    <div class="text-xs text-[var(--muted-foreground)]">للمسافر الواحد</div>
+                  </div>
+                  <button type="button" data-select-flight="${f.id}" class="h-10 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap">
+                    اختر الرحلة
+                  </button>
+                </div>
+              </div>
+
+              <!-- Footer Meta Row -->
+              <div class="px-4 sm:px-5 py-2.5 border-t border-[var(--border)] surface-subtle-bg flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
+                  <span>🧳 ${f.baggage}</span>
+                  <span>• ${f.terminal}</span>
+                  ${lowSeats ? `<span class="font-bold text-[var(--warning)]">• باقي ${f.seatsLeft} مقاعد فقط</span>` : ""}
+                </div>
+                <button type="button" data-toggle-details="${f.id}" class="font-semibold text-[var(--link)] hover:underline">
+                  ${isExpanded ? "إخفاء التفاصيل ▲" : "تفاصيل الرحلة ▼"}
+                </button>
+              </div>
+
+              <!-- Expandable Details -->
+              ${isExpanded ? `
+                <div class="px-4 sm:px-5 py-4 border-t border-[var(--border)] bg-[var(--background)] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs animate-in">
+                  <div class="space-y-1">
+                    <div class="font-bold text-[var(--foreground)]">الأمتعة والوزن</div>
+                    <div class="text-[var(--muted-foreground)]">${f.baggage}</div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="font-bold text-[var(--foreground)]">الخدمة على متن الطائرة</div>
+                    <div class="text-[var(--muted-foreground)]">${f.meal} · طائرة ${f.aircraft}</div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="font-bold text-[var(--foreground)]">شروط التعديل والإلغاء</div>
+                    <div class="text-[var(--muted-foreground)]">${f.refundable ? "تعديل وإلغاء مجاني قبل الإقلاع" : "تعديل مقابل رسوم رمزية (1,500 دج)"}</div>
+                  </div>
+                </div>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+
+        container.querySelectorAll("[data-toggle-details]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.toggleDetails;
+            state.expandedFlightId = state.expandedFlightId === id ? null : id;
+            renderResults();
+          });
+        });
+
+        container.querySelectorAll("[data-select-flight]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const flight = state.flights.find(f => f.id === btn.dataset.selectFlight);
+            if (!flight) return;
+            if (state.tripType === "roundtrip" && state.selectingLeg === "outbound") {
+              state.selectedOutbound = flight;
+              state.selectingLeg = "inbound";
+              state.expandedFlightId = null;
+              loadFlightsForActiveLeg();
+              renderResults();
+              showToast("تم اختيار رحلة الذهاب، اختر الآن رحلة العودة");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            } else {
+              if (state.tripType === "roundtrip") state.selectedInbound = flight;
+              else state.selectedOutbound = flight;
+              initPassengersArray();
+              state.bookingStep = 3;
+              renderDetails();
+              renderCurrentView();
+            }
+          });
+        });
+      }
+
+      // ================== DETAILS & SEAT MAP ==================
+      function getOccupiedSeatsSet(flight) {
+        const set = new Set();
+        const totalSeats = flight.rowsCount * flight.colsLayout.length;
+        const target = Math.floor(totalSeats * 0.32);
+        let i = 0;
+        while (set.size < target && i < 200) {
+          const h = seededHash(`${flight.id}-occ-${i}`);
+          const row = 1 + (h % flight.rowsCount);
+          const col = flight.colsLayout[h % flight.colsLayout.length];
+          set.add(`${row}${col}`);
+          i++;
+        }
+        return set;
+      }
+
+      function renderSeatMap() {
+        const flight = state.selectedOutbound;
+        if (!flight) return;
+        $("seatMapAircraftInfo").textContent = `${flight.airlineShort} (${flight.flightNum}) · ${flight.aircraft}`;
+
+        // Passenger switcher tabs
+        const tabs = $("seatPassengerTabs");
+        tabs.innerHTML = state.passengers.map((p, idx) => {
+          const active = idx === state.activeSeatPaxIdx;
+          const label = p.firstName ? p.firstName : (p.type === "adult" ? `المسافر ${idx + 1}` : `الطفل ${idx + 1}`);
+          return `
+            <button type="button" data-seat-pax="${idx}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all flex items-center gap-2 ${
+              active ? "border-[var(--primary)] tint-primary text-[var(--primary)]" : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"
+            }">
+              <span>${label}</span>
+              <span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-mono tabular-nums">${p.seat || "تلقائي"}</span>
+            </button>
+          `;
+        }).join("");
+
+        tabs.querySelectorAll("[data-seat-pax]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.activeSeatPaxIdx = Number(btn.dataset.seatPax);
+            renderSeatMap();
+          });
+        });
+
+        const occupied = getOccupiedSeatsSet(flight);
+        const cols = flight.colsLayout;
+        const aisleIdx = cols.length / 2;
+
+        const chosenByOthers = new Set(
+          state.passengers
+            .map((p, i) => (i !== state.activeSeatPaxIdx ? p.seat : null))
+            .filter(Boolean)
+        );
+        const activeSeat = state.passengers[state.activeSeatPaxIdx]?.seat;
+
+        const headerCols = cols.map((c, idx) => {
+          const gap = idx === aisleIdx ? `<span class="w-6 inline-block"></span>` : "";
+          return `${gap}<span class="w-[34px] text-center text-xs font-bold text-[var(--muted-foreground)] inline-block">${c}</span>`;
+        }).join("");
+
+        const rowsHtml = [];
+        rowsHtml.push(`<div class="text-center text-xs font-semibold text-[var(--muted-foreground)] pb-2 border-b border-[var(--border)] mb-2">مقدمة الطائرة ▲</div>`);
+        rowsHtml.push(`<div class="flex items-center gap-1.5 justify-center"><span class="w-6"></span>${headerCols}</div>`);
+
+        for (let r = 1; r <= flight.rowsCount; r++) {
+          const isExtraRow = r === 1 || r === Math.ceil(flight.rowsCount / 2);
+          const cells = cols.map((c, idx) => {
+            const code = `${r}${c}`;
+            const isOcc = occupied.has(code) || chosenByOthers.has(code);
+            const isSel = activeSeat === code;
+            const gap = idx === aisleIdx ? `<span class="w-6 inline-block text-center text-xs text-[var(--muted-foreground)] tabular-nums"></span>` : "";
+            const cls = isOcc
+              ? "seat-btn seat-occupied"
+              : isSel
+                ? "seat-btn seat-selected"
+                : isExtraRow
+                  ? "seat-btn seat-extra"
+                  : "seat-btn";
+            const title = isOcc
+              ? "مقعد غير متاح"
+              : isExtraRow
+                ? `مقعد ${code} — مساحة إضافية (+${formatPrice(EXTRA_SEAT_FEE)})`
+                : `مقعد ${code} — متاح مجاناً`;
+            return `${gap}<button type="button" data-seat="${code}" data-extra="${isExtraRow ? "1" : "0"}" ${isOcc ? "disabled" : ""} title="${title}" class="${cls} tabular-nums">${isSel ? "✓" : c}</button>`;
+          }).join("");
+
+          rowsHtml.push(`
+            <div class="flex items-center gap-1.5 justify-center ${isExtraRow && r > 1 ? "pt-2 border-t border-dashed border-[var(--border)]" : ""}">
+              <span class="w-6 text-xs font-bold text-[var(--muted-foreground)] text-center tabular-nums">${r}</span>
+              ${cells}
+            </div>
+          `);
+        }
+
+        $("seatMapGrid").innerHTML = rowsHtml.join("");
+
+        $("seatMapGrid").querySelectorAll("[data-seat]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const seatCode = btn.dataset.seat;
+            const isExtra = btn.dataset.extra === "1";
+            const p = state.passengers[state.activeSeatPaxIdx];
+            if (p.seat === seatCode) {
+              p.seat = null;
+              p.seatFee = 0;
+            } else {
+              p.seat = seatCode;
+              p.seatFee = isExtra ? EXTRA_SEAT_FEE : 0;
+              showToast(`تم اختيار المقعد ${seatCode}${isExtra ? " (مساحة إضافية)" : ""}`);
+              // Auto-advance to next unassigned passenger
+              const nextUnassigned = state.passengers.findIndex((x, i) => i > state.activeSeatPaxIdx && !x.seat);
+              if (nextUnassigned !== -1) state.activeSeatPaxIdx = nextUnassigned;
+            }
+            renderSeatMap();
+            renderSummaryCard($("detailsSummaryCard"), true);
+          });
+        });
+      }
+
+      function renderPassengerForms() {
+        const container = $("passengerFieldsContainer");
+        container.innerHTML = state.passengers.map((p, idx) => `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+              <div class="text-sm sm:text-base font-bold text-[var(--foreground)]">
+                ${p.type === "adult" ? `المسافر ${idx + 1} (بالغ)` : `المسافر ${idx + 1} (طفل)`}
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-full tint-primary text-[var(--primary)] font-semibold tabular-nums">
+                المقعد: ${p.seat || "تلقائي"}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+              <div class="sm:col-span-3 space-y-1.5">
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)]">اللقب</label>
+                <select data-p-idx="${idx}" data-p-field="title" class="pax-input w-full h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]">
+                  ${p.type === "adult"
+                    ? `<option value="السيد" ${p.title === "السيد" ? "selected" : ""}>السيد</option>
+                       <option value="السيدة" ${p.title === "السيدة" ? "selected" : ""}>السيدة</option>`
+                    : `<option value="الطفل" ${p.title === "الطفل" ? "selected" : ""}>الطفل</option>
+                       <option value="الطفلة" ${p.title === "الطفلة" ? "selected" : ""}>الطفلة</option>`
+                  }
+                </select>
+              </div>
+              <div class="sm:col-span-4 space-y-1.5">
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)]">الاسم الأول *</label>
+                <input data-p-idx="${idx}" data-p-field="firstName" type="text" value="${p.firstName}" placeholder="مثال: كريم" class="pax-input w-full h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]" />
+              </div>
+              <div class="sm:col-span-5 space-y-1.5">
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)]">اللقب العائلي *</label>
+                <input data-p-idx="${idx}" data-p-field="lastName" type="text" value="${p.lastName}" placeholder="مثال: منصوري" class="pax-input w-full h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]" />
+              </div>
+              <div class="sm:col-span-12 space-y-1.5">
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)]">رقم بطاقة التعريف الوطنية أو جواز السفر *</label>
+                <input data-p-idx="${idx}" data-p-field="idNumber" type="text" dir="ltr" value="${p.idNumber}" placeholder="1234567890" class="pax-input w-full h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] tabular-nums" />
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+        container.querySelectorAll(".pax-input").forEach(inp => {
+          inp.addEventListener("input", () => {
+            const idx = Number(inp.dataset.pIdx);
+            const field = inp.dataset.pField;
+            state.passengers[idx][field] = inp.value;
+            if (field === "firstName") renderSeatMap();
+          });
+        });
+
+        $("contactEmail").value = state.contactEmail;
+        $("contactPhone").value = state.contactPhone;
+      }
+
+      function renderSummaryCard(targetEl, showPromo = false) {
+        const out = state.selectedOutbound;
+        const inb = state.selectedInbound;
+        const p = calcPricing();
+        const aFrom = getAirport(state.from);
+        const aTo = getAirport(state.to);
+
+        targetEl.innerHTML = `
+          <h2 class="text-base font-bold text-[var(--foreground)] pb-3 border-b border-[var(--border)]">ملخص الرحلة والسعر</h2>
+
+          <div class="space-y-3 text-xs sm:text-sm">
+            ${out ? `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                  <span>رحلة الذهاب · ${formatArabicDate(out.date)}</span>
+                  <span class="tabular-nums font-medium">${out.flightNum}</span>
+                </div>
+                <div class="flex items-center justify-between font-bold text-[var(--foreground)]">
+                  <span>${aFrom.city} ← ${aTo.city}</span>
+                  <span class="tabular-nums">${out.depTime} – ${out.arrTime}</span>
+                </div>
+              </div>
+            ` : ""}
+
+            ${state.tripType === "roundtrip" && inb ? `
+              <div class="space-y-1 pt-2.5 border-t border-[var(--border)]">
+                <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                  <span>رحلة العودة · ${formatArabicDate(inb.date)}</span>
+                  <span class="tabular-nums font-medium">${inb.flightNum}</span>
+                </div>
+                <div class="flex items-center justify-between font-bold text-[var(--foreground)]">
+                  <span>${aTo.city} ← ${aFrom.city}</span>
+                  <span class="tabular-nums">${inb.depTime} – ${inb.arrTime}</span>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+
+          ${showPromo ? `
+            <div class="pt-3 border-t border-[var(--border)] space-y-2">
+              <div class="flex gap-2">
+                <input id="promoInput" type="text" dir="ltr" value="${state.promoInput}" placeholder="كود الخصم (مثال: AJWAA10)" class="flex-1 h-9 px-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] uppercase" />
+                <button id="applyPromoBtn" type="button" class="h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-bold hover:border-[var(--primary)] transition-colors shrink-0">تطبيق</button>
+              </div>
+              ${state.appliedPromo ? `<div class="text-xs font-semibold text-[var(--success)] flex items-center justify-between"><span>✓ ${state.appliedPromo.label}</span><button id="removePromoBtn" type="button" class="underline text-[var(--muted-foreground)]">إزالة</button></div>` : ""}
+            </div>
+          ` : ""}
+
+          <div class="pt-3 border-t border-[var(--border)] space-y-2 text-xs sm:text-sm">
+            <div class="flex justify-between text-[var(--muted-foreground)]">
+              <span>تذاكر بالغين (${state.adults})</span>
+              <span class="tabular-nums font-medium text-[var(--foreground)]">${formatPrice(p.adultsCost)}</span>
+            </div>
+            ${state.children > 0 ? `
+              <div class="flex justify-between text-[var(--muted-foreground)]">
+                <span>تذاكر أطفال (${state.children})</span>
+                <span class="tabular-nums font-medium text-[var(--foreground)]">${formatPrice(p.childrenCost)}</span>
+              </div>
+            ` : ""}
+            ${p.seatFees > 0 ? `
+              <div class="flex justify-between text-[var(--muted-foreground)]">
+                <span>رسوم المقاعد المريحة</span>
+                <span class="tabular-nums font-medium text-[var(--foreground)]">${formatPrice(p.seatFees)}</span>
+              </div>
+            ` : ""}
+            <div class="flex justify-between text-[var(--muted-foreground)]">
+              <span>الضرائب ورسوم المطار</span>
+              <span class="tabular-nums font-medium text-[var(--foreground)]">${formatPrice(p.taxes)}</span>
+            </div>
+            ${p.discount > 0 ? `
+              <div class="flex justify-between text-[var(--success)] font-semibold">
+                <span>الخصم</span>
+                <span class="tabular-nums">− ${formatPrice(p.discount)}</span>
+              </div>
+            ` : ""}
+            <div class="flex justify-between items-baseline pt-3 border-t border-[var(--border)]">
+              <span class="text-sm font-bold text-[var(--foreground)]">الإجمالي النهائي</span>
+              <span class="text-xl font-bold text-[var(--primary)] tabular-nums">${formatPrice(p.total)}</span>
+            </div>
+          </div>
+        `;
+
+        if (showPromo) {
+          const applyBtn = $("applyPromoBtn");
+          if (applyBtn) {
+            applyBtn.addEventListener("click", () => {
+              const code = ($("promoInput").value || "").trim().toUpperCase();
+              state.promoInput = code;
+              if (PROMO_CODES[code]) {
+                state.appliedPromo = { code, ...PROMO_CODES[code] };
+                showToast(`تم تفعيل ${PROMO_CODES[code].label}`);
+              } else {
+                state.appliedPromo = null;
+                showToast("كود الخصم غير صالح. جرّب AJWAA10");
+              }
+              renderSummaryCard($("detailsSummaryCard"), true);
+            });
+          }
+          const remBtn = $("removePromoBtn");
+          if (remBtn) {
+            remBtn.addEventListener("click", () => {
+              state.appliedPromo = null;
+              state.promoInput = "";
+              renderSummaryCard($("detailsSummaryCard"), true);
+            });
+          }
+        }
+      }
+
+      function renderDetails() {
+        renderSeatMap();
+        renderPassengerForms();
+        renderSummaryCard($("detailsSummaryCard"), true);
+        $("passengerError").classList.add("hidden");
+      }
+
+      function validatePassengerForm() {
+        const err = $("passengerError");
+        err.classList.add("hidden");
+        state.contactEmail = ($("contactEmail").value || "").trim();
+        state.contactPhone = ($("contactPhone").value || "").trim();
+
+        for (let i = 0; i < state.passengers.length; i++) {
+          const p = state.passengers[i];
+          if (!p.firstName.trim() || !p.lastName.trim()) {
+            err.textContent = `يرجى إدخال الاسم الكامل للمسافر ${i + 1}.`;
+            err.classList.remove("hidden");
+            return false;
+          }
+          if (!p.idNumber.trim() || p.idNumber.trim().length < 6) {
+            err.textContent = `يرجى إدخال رقم وثيقة تعريف صحيح للمسافر ${i + 1}.`;
+            err.classList.remove("hidden");
+            return false;
+          }
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.contactEmail)) {
+          err.textContent = "يرجى إدخال بريد إلكتروني صحيح لاستلام التذكرة.";
+          err.classList.remove("hidden");
+          return false;
+        }
+        if (state.contactPhone.replace(/\D/g, "").length < 9) {
+          err.textContent = "يرجى إدخال رقم هاتف صحيح.";
+          err.classList.remove("hidden");
+          return false;
+        }
+        return true;
+      }
+
+      // ================== PAYMENT VIEW ==================
+      function renderPayment() {
+        document.querySelectorAll(".pay-method-btn").forEach(btn => {
+          const active = btn.dataset.pay === state.paymentMethod;
+          btn.className = active
+            ? "pay-method-btn p-4 rounded-xl border border-[var(--primary)] tint-primary text-right transition-all space-y-1"
+            : "pay-method-btn p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] text-right transition-all space-y-1 hover:border-[var(--primary)]";
+          const radio = btn.querySelector(".pay-radio");
+          if (radio) {
+            radio.style.borderColor = active ? "var(--primary)" : "var(--border)";
+            radio.style.backgroundColor = active ? "var(--primary)" : "transparent";
+          }
+        });
+
+        const isAgency = state.paymentMethod === "agency";
+        $("cardPaymentForm").classList.toggle("hidden", isAgency);
+        $("agencyPaymentNote").classList.toggle("hidden", !isAgency);
+        $("paymentError").classList.add("hidden");
+
+        const pricing = calcPricing();
+        $("confirmPayText").textContent = isAgency
+          ? `تأكيد الحجز المؤقت (${formatPrice(pricing.total)})`
+          : `ادفع وأصدر التذكرة (${formatPrice(pricing.total)})`;
+
+        renderSummaryCard($("paymentSummaryCard"), false);
+      }
+
+      function handleConfirmPayment() {
+        const err = $("paymentError");
+        err.classList.add("hidden");
+
+        if (state.paymentMethod !== "agency") {
+          const holder = ($("cardHolder").value || "").trim();
+          const num = ($("cardNumber").value || "").replace(/\D/g, "");
+          const exp = ($("cardExpiry").value || "").trim();
+          const cvv = ($("cardCvv").value || "").replace(/\D/g, "");
+          if (holder.length < 3 || num.length < 12 || exp.length < 4 || cvv.length < 3) {
+            err.textContent = "يرجى تعبئة بيانات البطاقة التجريبية كاملة (أي أرقام صالحة الشكل) أو اختيار الدفع في الوكالة.";
+            err.classList.remove("hidden");
+            return;
+          }
+        }
+
+        $("processingOverlay").classList.remove("hidden");
+        setTimeout(() => {
+          $("processingOverlay").classList.add("hidden");
+          const pricing = calcPricing();
+          const booking = {
+            pnr: generatePnr(),
+            createdAt: new Date().toISOString(),
+            status: "confirmed",
+            paymentMethod: state.paymentMethod,
+            tripType: state.tripType,
+            cabin: state.cabin,
+            outbound: state.selectedOutbound,
+            inbound: state.tripType === "roundtrip" ? state.selectedInbound : null,
+            passengers: state.passengers.map((p, idx) => ({
+              ...p,
+              seat: p.seat || `${6 + idx}${["A", "C", "D", "F"][idx % 4]}`
+            })),
+            contactEmail: state.contactEmail,
+            contactPhone: state.contactPhone,
+            subtotal: pricing.subtotal,
+            taxes: pricing.taxes,
+            discount: pricing.discount,
+            seatFees: pricing.seatFees,
+            total: pricing.total
+          };
+
+          state.bookings.unshift(booking);
+          saveBookings();
+          state.activeBooking = booking;
+          state.ticketLegView = "outbound";
+          state.ticketPaxIdx = 0;
+          state.bookingStep = 5;
+          renderTicket();
+          renderCurrentView();
+          showToast("تم إصدار تذكرتك الإلكترونية بنجاح!");
+        }, 850);
+      }
+
+      // ================== BOARDING PASS / TICKET VIEW ==================
+      function buildBarcodeSvg(seedStr) {
+        const bars = [];
+        let x = 0;
+        for (let i = 0; i < 42; i++) {
+          const h = seededHash(`${seedStr}-bar-${i}`);
+          const w = (h % 3) + 1.5;
+          if (i % 2 === 0 || (h % 4 !== 0)) {
+            bars.push(`<rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="54" fill="currentColor" rx="0.6"/>`);
+          }
+          x += w + ((h % 2) ? 1.8 : 2.8);
+        }
+        return `<svg viewBox="0 0 ${Math.ceil(x)} 54" class="w-full h-12 text-[var(--foreground)]" aria-hidden="true">${bars.join("")}</svg>`;
+      }
+
+      function renderTicket() {
+        const b = state.activeBooking;
+        if (!b) return;
+        const flight = state.ticketLegView === "inbound" && b.inbound ? b.inbound : b.outbound;
+        const pax = b.passengers[state.ticketPaxIdx] || b.passengers[0];
+        const aFrom = getAirport(flight.from);
+        const aTo = getAirport(flight.to);
+
+        $("ticketPnrCode").textContent = b.pnr;
+        const isAgency = b.paymentMethod === "agency";
+        const isCancelled = b.status === "cancelled";
+
+        const banner = $("ticketHeaderBanner");
+        if (isCancelled) {
+          banner.className = "no-print bg-[var(--card)] border border-error-soft tint-error rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4";
+          $("ticketBannerTitle").textContent = "هذا الحجز ملغى";
+          $("ticketBannerSubtitle").textContent = "تم إلغاء هذه التذكرة ولا تعد صالحة للصعود.";
+        } else {
+          banner.className = "no-print bg-[var(--card)] border border-success-soft tint-success rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4";
+          $("ticketBannerTitle").textContent = isAgency ? "تم تأكيد الحجز المؤقت بنجاح!" : "تم تأكيد حجزك وإصدار التذكرة!";
+          $("ticketBannerSubtitle").textContent = isAgency
+            ? `يرجى السداد خلال 24 ساعة في أقرب وكالة. أُرسلت التفاصيل إلى ${b.contactEmail}`
+            : `أُرسلت نسخة من التذكرة الإلكترونية إلى ${b.contactEmail}`;
+        }
+
+        // Switchers
+        const switchers = $("ticketSwitchers");
+        const legBtns = b.inbound ? `
+          <div class="inline-flex p-1 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+            <button type="button" data-tleg="outbound" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.ticketLegView === "outbound" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}">تذكرة الذهاب</button>
+            <button type="button" data-tleg="inbound" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.ticketLegView === "inbound" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}">تذكرة العودة</button>
+          </div>
+        ` : "<div></div>";
+
+        const paxBtns = b.passengers.length > 1 ? `
+          <div class="flex flex-wrap gap-1.5">
+            ${b.passengers.map((p, idx) => `
+              <button type="button" data-tpax="${idx}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${idx === state.ticketPaxIdx ? "border-[var(--primary)] tint-primary text-[var(--primary)]" : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]"}">
+                ${p.firstName} ${p.lastName}
+              </button>
+            `).join("")}
+          </div>
+        ` : "";
+
+        switchers.innerHTML = `${legBtns}${paxBtns}`;
+        switchers.querySelectorAll("[data-tleg]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.ticketLegView = btn.dataset.tleg;
+            renderTicket();
+          });
+        });
+        switchers.querySelectorAll("[data-tpax]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.ticketPaxIdx = Number(btn.dataset.tpax);
+            renderTicket();
+          });
+        });
+
+        // Boarding pass HTML
+        const boardingMins = Math.max(0, flight.depMins - 40);
+        const boardingTime = `${String(Math.floor(boardingMins / 60)).padStart(2, "0")}:${String(boardingMins % 60).padStart(2, "0")}`;
+
+        $("boardingPassContainer").innerHTML = `
+          <div class="ticket-card print-only-ticket bg-[var(--card)] border border-[var(--border)] rounded-3xl card-elevated grid grid-cols-1 md:grid-cols-12">
+            <!-- Main Boarding Pass Body -->
+            <div class="md:col-span-8 p-5 sm:p-7 space-y-6">
+              <!-- Top bar -->
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  ${getAirlineBadgeHtml(flight.airlineCode)}
+                  <div>
+                    <div class="text-sm font-bold text-[var(--foreground)]">${flight.airlineName}</div>
+                    <div class="text-xs text-[var(--muted-foreground)]">${b.cabin === "business" ? "درجة الأعمال" : "الدرجة الاقتصادية"} · بطاقة صعود إلكترونية</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isCancelled ? "tint-error text-[var(--error)]" : "tint-success text-[var(--success)]"}">
+                  ${isCancelled ? "ملغاة" : (isAgency ? "حجز مؤقت" : "مؤكدة")}
+                </span>
+              </div>
+
+              <!-- Big Airports Row -->
+              <div class="flex items-center justify-between gap-4 py-2">
+                <div class="text-right">
+                  <div class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--foreground)] tabular-nums">${aFrom.code}</div>
+                  <div class="text-sm font-semibold text-[var(--foreground)] mt-0.5">${aFrom.city}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] tabular-nums mt-1">الإقلاع ${flight.depTime}</div>
+                </div>
+
+                <div class="flex-1 flex flex-col items-center gap-1.5 px-2">
+                  <span class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">${formatDuration(flight.duration)}</span>
+                  <div class="w-full flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[var(--primary)] shrink-0"></span>
+                    <span class="flex-1 border-t-2 border-dashed border-[var(--border)]"></span>
+                    <svg class="w-5 h-5 text-[var(--primary)] shrink-0 -rotate-90" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                  </div>
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">${flight.flightNum}</span>
+                </div>
+
+                <div class="text-left">
+                  <div class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--foreground)] tabular-nums">${aTo.code}</div>
+                  <div class="text-sm font-semibold text-[var(--foreground)] mt-0.5">${aTo.city}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] tabular-nums mt-1">الوصول ${flight.arrTime}</div>
+                </div>
+              </div>
+
+              <!-- Meta Grid -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5 border-t border-[var(--border)] text-xs">
+                <div>
+                  <div class="text-[var(--muted-foreground)]">المسافر</div>
+                  <div class="text-sm font-bold text-[var(--foreground)] mt-0.5 truncate">${pax.title} ${pax.firstName} ${pax.lastName}</div>
+                </div>
+                <div>
+                  <div class="text-[var(--muted-foreground)]">التاريخ</div>
+                  <div class="text-sm font-bold text-[var(--foreground)] mt-0.5 tabular-nums">${formatArabicDate(flight.date)}</div>
+                </div>
+                <div>
+                  <div class="text-[var(--muted-foreground)]">البوابة / المحطة</div>
+                  <div class="text-sm font-bold text-[var(--foreground)] mt-0.5 tabular-nums">${flight.gate} · ${flight.terminal}</div>
+                </div>
+                <div>
+                  <div class="text-[var(--muted-foreground)]">وقت الصعود</div>
+                  <div class="text-sm font-bold text-[var(--primary)] mt-0.5 tabular-nums">${boardingTime}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stub Section -->
+            <div class="md:col-span-4 ticket-divider ticket-divider-md p-5 sm:p-7 flex flex-col justify-between gap-5 surface-stub">
+              <span class="ticket-notch ticket-notch-right ticket-notch-md-top" aria-hidden="true"></span>
+              <span class="ticket-notch ticket-notch-left ticket-notch-md-bottom" aria-hidden="true"></span>
+
+              <div class="flex items-center justify-between md:flex-col md:items-stretch gap-3">
+                <div class="grid grid-cols-2 gap-3 w-full">
+                  <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-center">
+                    <div class="text-xs text-[var(--muted-foreground)]">المقعد</div>
+                    <div class="text-xl font-bold text-[var(--primary)] tabular-nums mt-0.5">${pax.seat}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-center">
+                    <div class="text-xs text-[var(--muted-foreground)]">الأمتعة</div>
+                    <div class="text-sm font-bold text-[var(--foreground)] mt-1.5">${b.cabin === "business" ? "30 كغ" : "20 كغ"}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-center">
+                ${buildBarcodeSvg(`${b.pnr}-${flight.flightNum}-${pax.seat}`)}
+                <div class="font-mono text-xs font-bold tracking-widest text-[var(--foreground)]">${b.pnr}</div>
+                <div class="text-xs text-[var(--muted-foreground)] tabular-nums">الإجمالي المدفوع: ${formatPrice(b.total)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ================== MY BOOKINGS VIEW ==================
+      function renderBookingsList() {
+        const container = $("bookingsList");
+        if (state.bookings.length === 0) {
+          container.innerHTML = `
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-10 text-center space-y-3">
+              <div class="text-base font-bold text-[var(--foreground)]">لا توجد حجوزات حتى الآن</div>
+              <p class="text-sm text-[var(--muted-foreground)]">احجز أول رحلة داخلية وستظهر تذكرتك الإلكترونية هنا.</p>
+              <button type="button" id="emptyStartBookBtn" class="h-10 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold">ابدأ البحث عن رحلة</button>
+            </div>
+          `;
+          $("emptyStartBookBtn").addEventListener("click", () => {
+            state.activeNav = "search";
+            state.bookingStep = 1;
+            renderCurrentView();
+          });
+          return;
+        }
+
+        container.innerHTML = state.bookings.map(b => {
+          const out = b.outbound;
+          const aFrom = getAirport(out.from);
+          const aTo = getAirport(out.to);
+          const isCancelled = b.status === "cancelled";
+          return `
+            <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5 min-w-0">
+                ${getAirlineBadgeHtml(out.airlineCode)}
+                <div class="space-y-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-base font-bold text-[var(--foreground)]">${aFrom.city} ← ${aTo.city}</span>
+                    ${b.inbound ? `<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] font-medium">ذهاب وعودة</span>` : ""}
+                    <span class="text-xs px-2 py-0.5 rounded-full font-bold ${isCancelled ? "tint-error text-[var(--error)]" : "tint-success text-[var(--success)]"}">
+                      ${isCancelled ? "ملغى" : (b.paymentMethod === "agency" ? "حجز مؤقت" : "مؤكد")}
+                    </span>
+                    ${b.sample ? `<span class="text-xs px-2 py-0.5 rounded-full tint-primary text-[var(--primary)] font-medium">نموذج</span>` : ""}
+                  </div>
+                  <div class="text-xs sm:text-sm text-[var(--muted-foreground)] tabular-nums">
+                    ${formatArabicDate(out.date)} · ${out.depTime} – ${out.arrTime} · ${out.flightNum} · ${b.passengers.length} ${b.passengers.length === 1 ? "مسافر" : "مسافرين"}
+                  </div>
+                  <div class="text-xs text-[var(--muted-foreground)]">
+                    رقم الحجز: <span class="font-mono font-bold text-[var(--foreground)]">${b.pnr}</span> · الإجمالي: <span class="font-bold text-[var(--foreground)] tabular-nums">${formatPrice(b.total)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-[var(--border)]">
+                <button type="button" data-view-pnr="${b.pnr}" class="h-9 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition-all">
+                  عرض التذكرة
+                </button>
+                ${!isCancelled ? `
+                  <button type="button" data-cancel-pnr="${b.pnr}" class="h-9 px-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-[var(--error)] hover:border-[var(--error)] transition-colors">
+                    إلغاء
+                  </button>
+                ` : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        container.querySelectorAll("[data-view-pnr]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const b = state.bookings.find(x => x.pnr === btn.dataset.viewPnr);
+            if (!b) return;
+            state.activeBooking = b;
+            state.ticketLegView = "outbound";
+            state.ticketPaxIdx = 0;
+            state.activeNav = "search";
+            state.bookingStep = 5;
+            renderTicket();
+            renderCurrentView();
+          });
+        });
+
+        container.querySelectorAll("[data-cancel-pnr]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const pnr = btn.dataset.cancelPnr;
+            state.pendingCancelPnr = pnr;
+            $("cancelModalText").textContent = `هل أنت متأكد من رغبتك في إلغاء الحجز رقم ${pnr}؟ لا يمكن التراجع عن هذه الخطوة.`;
+            $("cancelModal").classList.remove("hidden");
+          });
+        });
+      }
+
+      // ================== ROUTES MAP VIEW ==================
+      function renderRoutesMap() {
+        document.querySelectorAll(".region-chip").forEach(btn => {
+          const active = btn.dataset.region === state.mapRegion;
+          btn.className = active
+            ? "region-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+            : "region-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors";
+        });
+
+        const hub = getAirport(state.mapHub);
+        $("mapSelectedHint").textContent = `مركز الانطلاق: ${hub.city} (${hub.code})`;
+        $("hubTitle").textContent = `رحلات من ${hub.city} (${hub.code})`;
+
+        const visibleAirports = state.mapRegion === "all"
+          ? AIRPORTS
+          : AIRPORTS.filter(a => a.region === state.mapRegion || a.code === hub.code);
+
+        // Simplified clean Algeria silhouette polygon
+        const algeriaPath = "M86,128 L160,104 L268,78 L345,70 L452,66 L502,68 L516,135 L506,220 L535,342 L512,402 L442,438 L372,452 L290,415 L196,356 L108,266 L80,206 Z";
+
+        const linesSvg = AIRPORTS
+          .filter(a => a.code !== hub.code)
+          .map(a => {
+            const isHighlighted = visibleAirports.some(v => v.code === a.code);
+            const mx = (hub.x + a.x) / 2;
+            const my = (hub.y + a.y) / 2 - 22;
+            return `<path d="M${hub.x},${hub.y} Q${mx},${my} ${a.x},${a.y}" fill="none" stroke="var(--primary)" stroke-width="${isHighlighted ? 1.8 : 0.8}" stroke-opacity="${isHighlighted ? 0.55 : 0.12}" stroke-dasharray="${isHighlighted ? "4 3" : "none"}" class="route-line"/>`;
+          }).join("");
+
+        const nodesSvg = AIRPORTS.map(a => {
+          const isHub = a.code === hub.code;
+          const isVisible = visibleAirports.some(v => v.code === a.code);
+          const labelY = a.y < 95 ? a.y - 12 : a.y + 20;
+          return `
+            <g data-map-airport="${a.code}" class="airport-node" opacity="${isVisible ? 1 : 0.28}">
+              <circle cx="${a.x}" cy="${a.y}" r="${isHub ? 13 : 9}" fill="var(--primary)" fill-opacity="${isHub ? 0.22 : 0.08}"/>
+              <circle cx="${a.x}" cy="${a.y}" r="${isHub ? 6.5 : 4.5}" fill="${isHub ? "var(--primary)" : "var(--card)"}" stroke="var(--primary)" stroke-width="2.2"/>
+              <text x="${a.x}" y="${labelY}" text-anchor="middle" font-size="12" font-weight="${isHub ? 700 : 600}" fill="var(--foreground)">${a.city}</text>
+            </g>
+          `;
+        }).join("");
+
+        const svg = $("algeriaMapSvg");
+        svg.innerHTML = `
+          <path d="${algeriaPath}" fill="color-mix(in srgb, var(--primary) 6%, var(--background))" stroke="var(--border)" stroke-width="2" stroke-linejoin="round"/>
+          ${linesSvg}
+          ${nodesSvg}
+        `;
+
+        svg.querySelectorAll("[data-map-airport]").forEach(node => {
+          node.addEventListener("click", () => {
+            state.mapHub = node.dataset.mapAirport;
+            renderRoutesMap();
+          });
+        });
+
+        const dests = visibleAirports.filter(a => a.code !== hub.code);
+        $("hubCountBadge").textContent = `${dests.length} وجهة`;
+
+        $("hubRoutesList").innerHTML = dests.map(dest => {
+          const dur = estimateDuration(hub, dest);
+          const fare = estimateBaseFare(hub, dest, state.departDate);
+          return `
+            <button type="button" data-route-to="${dest.code}" class="w-full p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all flex items-center justify-between gap-3 text-right group">
+              <div>
+                <div class="text-sm font-bold text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors">${dest.city} (${dest.code})</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">${dest.name} · ${formatDuration(dur)}</div>
+              </div>
+              <div class="text-left shrink-0">
+                <div class="text-xs text-[var(--muted-foreground)]">ابتداءً من</div>
+                <div class="text-sm font-bold text-[var(--foreground)] tabular-nums">${formatPrice(fare)}</div>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        $("hubRoutesList").querySelectorAll("[data-route-to]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.from = state.mapHub;
+            state.to = btn.dataset.routeTo;
+            syncSearchFormUI();
+            executeSearch();
+          });
+        });
+      }
+
+      // ================== EVENT LISTENERS ==================
+      function bindEvents() {
+        // Brand click
+        $("brandBtn").addEventListener("click", () => {
+          state.activeNav = "search";
+          state.bookingStep = 1;
+          renderCurrentView();
+        });
+
+        // Top nav tabs
+        document.querySelectorAll(".nav-tab").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.activeNav = btn.dataset.nav;
+            renderCurrentView();
+          });
+        });
+
+        // Trip toggle
+        document.querySelectorAll(".trip-toggle").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.tripType = btn.dataset.trip;
+            if (state.tripType === "roundtrip" && state.returnDate < state.departDate) {
+              state.returnDate = addDays(state.departDate, 4);
+            }
+            syncSearchFormUI();
+          });
+        });
+
+        $("originSelect").addEventListener("change", e => state.from = e.target.value);
+        $("destSelect").addEventListener("change", e => state.to = e.target.value);
+        $("departDate").addEventListener("change", e => {
+          state.departDate = e.target.value;
+          if (state.returnDate < state.departDate) state.returnDate = addDays(state.departDate, 4);
+          syncSearchFormUI();
+        });
+        $("returnDate").addEventListener("change", e => state.returnDate = e.target.value);
+        $("cabinSelect").addEventListener("change", e => state.cabin = e.target.value);
+
+        // Swap airports with subtle rotation
+        let swapRot = 0;
+        $("swapAirportsBtn").addEventListener("click", () => {
+          const tmp = state.from;
+          state.from = state.to;
+          state.to = tmp;
+          swapRot += 180;
+          $("swapIcon").style.transform = `rotate(${swapRot}deg)`;
+          syncSearchFormUI();
+        });
+
+        // Passengers popover
+        $("paxTrigger").addEventListener("click", e => {
+          e.stopPropagation();
+          const pop = $("paxPopover");
+          const isOpen = !pop.classList.contains("hidden");
+          pop.classList.toggle("hidden", isOpen);
+          $("paxTrigger").setAttribute("aria-expanded", String(!isOpen));
+        });
+        $("paxPopover").addEventListener("click", e => e.stopPropagation());
+        $("paxDoneBtn").addEventListener("click", () => $("paxPopover").classList.add("hidden"));
+        document.addEventListener("click", () => $("paxPopover").classList.add("hidden"));
+
+        document.querySelectorAll("[data-pax-inc]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const k = btn.dataset.paxInc;
+            if (getPassengerCount() >= 6) {
+              showToast("الحد الأقصى 6 مسافرين في الحجز الواحد");
+              return;
+            }
+            state[k]++;
+            syncSearchFormUI();
+          });
+        });
+        document.querySelectorAll("[data-pax-dec]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const k = btn.dataset.paxDec;
+            const min = k === "adults" ? 1 : 0;
+            if (state[k] > min) {
+              state[k]--;
+              syncSearchFormUI();
+            }
+          });
+        });
+
+        // Search submit
+        $("searchForm").addEventListener("submit", e => {
+          e.preventDefault();
+          executeSearch();
+        });
+
+        // Quick chips
+        document.querySelectorAll(".quick-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            const [f, t] = chip.dataset.quick.split("-");
+            state.from = f;
+            state.to = t;
+            syncSearchFormUI();
+            executeSearch();
+          });
+        });
+
+        $("openRoutesMapBtn").addEventListener("click", () => {
+          state.activeNav = "routes";
+          renderCurrentView();
+        });
+
+        // Results view actions
+        $("editSearchBtn").addEventListener("click", () => {
+          state.bookingStep = 1;
+          renderCurrentView();
+        });
+        $("changeOutboundBtn").addEventListener("click", () => {
+          state.selectingLeg = "outbound";
+          state.selectedOutbound = null;
+          loadFlightsForActiveLeg();
+          renderResults();
+        });
+
+        document.querySelectorAll(".sort-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.sortBy = btn.dataset.sort;
+            renderResults();
+          });
+        });
+        $("airlineFilter").addEventListener("change", e => {
+          state.airlineFilter = e.target.value;
+          renderResults();
+        });
+        $("timeFilter").addEventListener("change", e => {
+          state.timeFilter = e.target.value;
+          renderResults();
+        });
+
+        // Details actions
+        $("backToResultsBtn").addEventListener("click", () => {
+          state.bookingStep = 2;
+          renderResults();
+          renderCurrentView();
+        });
+        $("skipSeatBtn").addEventListener("click", () => {
+          state.passengers.forEach(p => { p.seat = null; p.seatFee = 0; });
+          renderSeatMap();
+          renderSummaryCard($("detailsSummaryCard"), true);
+          showToast("سيتم تعيين المقاعد تلقائياً مجاناً");
+        });
+        $("continueToPaymentBtn").addEventListener("click", () => {
+          if (!validatePassengerForm()) return;
+          state.bookingStep = 4;
+          renderPayment();
+          renderCurrentView();
+        });
+
+        // Payment actions
+        $("backToDetailsBtn").addEventListener("click", () => {
+          state.bookingStep = 3;
+          renderDetails();
+          renderCurrentView();
+        });
+        document.querySelectorAll(".pay-method-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.paymentMethod = btn.dataset.pay;
+            renderPayment();
+          });
+        });
+
+        // Card formatting
+        $("cardNumber").addEventListener("input", e => {
+          const digits = e.target.value.replace(/\D/g, "").slice(0, 16);
+          e.target.value = digits.replace(/(.{4})/g, "$1 ").trim();
+        });
+        $("cardExpiry").addEventListener("input", e => {
+          const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+          e.target.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+        });
+
+        $("confirmPayBtn").addEventListener("click", handleConfirmPayment);
+
+        // Ticket actions
+        $("copyPnrBtn").addEventListener("click", () => {
+          const pnr = $("ticketPnrCode").textContent;
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(pnr).then(() => showToast(`تم نسخ رقم الحجز: ${pnr}`)).catch(() => showToast(pnr));
+          } else {
+            showToast(`رقم الحجز: ${pnr}`);
+          }
+        });
+        $("printTicketBtn").addEventListener("click", () => window.print());
+        $("goToBookingsBtn").addEventListener("click", () => {
+          state.activeNav = "bookings";
+          renderCurrentView();
+        });
+        $("newBookingBtn").addEventListener("click", () => {
+          state.activeNav = "search";
+          state.bookingStep = 1;
+          renderCurrentView();
+        });
+
+        // Bookings view
+        $("bookingsNewBtn").addEventListener("click", () => {
+          state.activeNav = "search";
+          state.bookingStep = 1;
+          renderCurrentView();
+        });
+
+        // Region chips
+        document.querySelectorAll(".region-chip").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.mapRegion = btn.dataset.region;
+            renderRoutesMap();
+          });
+        });
+
+        // Cancel modal
+        $("dismissCancelBtn").addEventListener("click", () => {
+          state.pendingCancelPnr = null;
+          $("cancelModal").classList.add("hidden");
+        });
+        $("confirmCancelBtn").addEventListener("click", () => {
+          if (state.pendingCancelPnr) {
+            const target = state.bookings.find(b => b.pnr === state.pendingCancelPnr);
+            if (target) {
+              target.status = "cancelled";
+              saveBookings();
+              renderBookingsList();
+              updateNavUI();
+              showToast(`تم إلغاء الحجز ${target.pnr}`);
+            }
+          }
+          state.pendingCancelPnr = null;
+          $("cancelModal").classList.add("hidden");
+        });
+
+        // Keyboard Escape closes modal & popover
+        document.addEventListener("keydown", e => {
+          if (e.key === "Escape") {
+            $("paxPopover").classList.add("hidden");
+            $("cancelModal").classList.add("hidden");
+          }
+        });
+      }
+
+      // ================== THEME TOGGLE ==================
+      function applyTheme(mode) {
+        document.documentElement.setAttribute("data-theme", mode);
+        const isDark = mode === "dark";
+        const sun = $("themeIconSun");
+        const moon = $("themeIconMoon");
+        if (sun && moon) {
+          sun.classList.toggle("hidden", !isDark);
+          moon.classList.toggle("hidden", isDark);
+        }
+        try { localStorage.setItem("ajwaa_theme", mode); } catch {}
+      }
+
+      (function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem("ajwaa_theme"); } catch {}
+        const preferred = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        applyTheme(preferred);
+        const btn = $("themeToggleBtn");
+        if (btn) {
+          btn.addEventListener("click", () => {
+            const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            applyTheme(next);
+          });
+        }
+      })();
+
+      // ================== BOOT ==================
+      populateAirportSelects();
+      syncSearchFormUI();
+      renderPopularRoutes();
+      bindEvents();
+      renderCurrentView();
+    })();
+  </script>
+</body>
+</html>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-  <title>أجواء — تطبيق حجز الطيران الداخلي</title>
-  <meta name="description" content="أجواء — تطبيق هاتف سلس لحجز تذاكر الخطوط الجوية الداخلية في الجزائر، اختيار المقعد، وتذكرة إلكترونية رقمية." />
+  <title>أجواء — الخطوط الجوية الجزائرية والخطوط الجوية الداخلية</title>
+  <meta name="description" content="أجواء — تطبيق جزائري يجمع الخطوط الجوية الجزائرية (AH) والخطوط الجوية الداخلية (SF) لجميع المطارات الـ 36 بسهولة وبساطة." />
   <meta name="theme-color" content="#0369a1" id="themeColorMeta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -372,6 +372,13 @@
             <svg class="w-4 h-4 text-[var(--muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
           </button>
 
+          <!-- Quick Airline Selector -->
+          <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="اختيار شركة الطيران">
+            <button type="button" data-home-air="all" class="home-air-btn h-9 rounded-xl border text-xs font-bold transition-all">الكل (مقارنة)</button>
+            <button type="button" data-home-air="AH" class="home-air-btn h-9 rounded-xl border text-xs font-bold transition-all">الجزائرية AH</button>
+            <button type="button" data-home-air="SF" class="home-air-btn h-9 rounded-xl border text-xs font-bold transition-all">الداخلية SF</button>
+          </div>
+
           <p id="homeError" class="hidden text-xs font-semibold text-[var(--error)] px-1"></p>
 
           <!-- Big Tactile CTA -->
@@ -395,10 +402,34 @@
           <h2 class="text-sm font-bold text-[var(--fg)] px-0.5">مسارات سريعة</h2>
           <div id="quickRoutesList" class="grid grid-cols-2 gap-2.5"></div>
         </div>
+
+        <!-- Official Carriers Direct Access -->
+        <div class="space-y-2.5">
+          <h2 class="text-sm font-bold text-[var(--fg)] px-0.5">الشركتان الرسميتان</h2>
+          <div class="grid grid-cols-2 gap-2.5">
+            <a href="https://airalgerie.dz/ar/" target="_blank" rel="noopener noreferrer" class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-3 flex flex-col gap-1.5 active:scale-[0.97] transition-transform">
+              <div class="flex items-center justify-between">
+                <span class="w-8 h-8 rounded-lg text-xs font-bold inline-flex items-center justify-center" style="background:color-mix(in srgb,var(--chart-1) 15%,transparent);color:var(--chart-1)">AH</span>
+                <span class="text-xs text-[var(--muted)]">↗</span>
+              </div>
+              <div class="text-xs font-bold text-[var(--fg)]">الخطوط الجوية الجزائرية</div>
+              <div class="text-xs text-[var(--muted)]">airalgerie.dz</div>
+            </a>
+            <a href="https://fly.domesticairlines.dz/" target="_blank" rel="noopener noreferrer" class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-3 flex flex-col gap-1.5 active:scale-[0.97] transition-transform">
+              <div class="flex items-center justify-between">
+                <span class="w-8 h-8 rounded-lg text-xs font-bold inline-flex items-center justify-center" style="background:color-mix(in srgb,var(--chart-2) 15%,transparent);color:var(--chart-2)">SF</span>
+                <span class="text-xs text-[var(--muted)]">↗</span>
+              </div>
+              <div class="text-xs font-bold text-[var(--fg)]">الخطوط الجوية الداخلية</div>
+              <div class="text-xs text-[var(--muted)]">domesticairlines.dz</div>
+            </a>
+          </div>
+        </div>
       </section>
 
-      <!-- SCREEN: EXPLORE (MAP & ROUTES) -->
-      <section id="scr-explore" class="hidden screen-anim space-y-4">
+      <!-- SCREEN: EXPLORE (MAP & ALL 36 AIRPORTS) -->
+      <section id="scr-explore" class="hidden screen-anim space-y-3.5">
+        <input id="exploreSearchInput" type="search" placeholder="ابحث في جميع مطارات الجزائر الـ 36 (اسم، ولاية، رمز)..." class="app-input w-full h-11 px-3.5 rounded-2xl text-sm" />
         <div id="regionChips" class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-0.5"></div>
 
         <div class="bg-[var(--surface)] border border-[var(--border)] rounded-[22px] p-3.5 space-y-2.5">
@@ -432,14 +463,17 @@
         <!-- 5-day fare strip -->
         <div id="dateStrip" class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-0.5"></div>
 
+        <!-- Side-by-side Airline Price Comparison -->
+        <div id="airlineCompareBar" class="grid grid-cols-2 gap-2"></div>
+
         <!-- Horizontal filter pills -->
         <div class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-0.5">
           <button type="button" data-sort="cheapest" class="rf-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors">الأرخص</button>
           <button type="button" data-sort="fastest" class="rf-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors">الأقصر</button>
           <button type="button" data-sort="earliest" class="rf-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors">الأبكر</button>
           <span class="w-px h-5 bg-[var(--border)] self-center shrink-0"></span>
-          <button type="button" data-airline="AH" class="af-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors">الجزائرية</button>
-          <button type="button" data-airline="SF" class="af-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors">الطاسيلي</button>
+          <button type="button" data-airline="AH" class="af-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors">الجوية الجزائرية</button>
+          <button type="button" data-airline="SF" class="af-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors">الخطوط الداخلية</button>
           <button type="button" data-time="morning" class="tf-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors">صباحاً</button>
           <button type="button" data-time="evening" class="tf-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors">مساءً</button>
         </div>
@@ -721,25 +755,54 @@
     (() => {
       // ================== DOMAIN DATA ==================
       const AIRPORTS = [
-        { code: "ALG", city: "الجزائر", name: "هواري بومدين", region: "north", x: 308, y: 78 },
-        { code: "ORN", city: "وهران", name: "أحمد بن بلة", region: "west", x: 162, y: 112 },
-        { code: "TLM", city: "تلمسان", name: "مصالي الحاج", region: "west", x: 118, y: 138 },
-        { code: "BJA", city: "بجاية", name: "عبان رمضان", region: "north", x: 374, y: 86 },
-        { code: "CZL", city: "قسنطينة", name: "محمد بوضياف", region: "east", x: 432, y: 98 },
-        { code: "AAE", city: "عنابة", name: "رابح بيطاط", region: "east", x: 492, y: 72 },
-        { code: "BSK", city: "بسكرة", name: "محمد خيضر", region: "east", x: 416, y: 162 },
-        { code: "GHA", city: "غرداية", name: "مفدي زكريا", region: "south", x: 315, y: 205 },
-        { code: "OGX", city: "ورقلة", name: "عين البيضاء", region: "south", x: 392, y: 224 },
-        { code: "CBH", city: "بشار", name: "بودغن بن علي", region: "west", x: 132, y: 242 },
-        { code: "ELG", city: "المنيعة", name: "المنيعة", region: "south", x: 292, y: 268 },
-        { code: "AZR", city: "أدرار", name: "توات", region: "south", x: 196, y: 318 },
-        { code: "TMR", city: "تمنراست", name: "أقنار الحاج باي", region: "south", x: 368, y: 412 },
-        { code: "DJG", city: "جانت", name: "تيسكا", region: "south", x: 505, y: 382 }
+        // الشمال والوسط (North & Center)
+        { code: "ALG", icao: "DAAG", city: "الجزائر", name: "هواري بومدين", wilaya: "الجزائر", region: "north", type: "intl", x: 308, y: 74 },
+        { code: "BJA", icao: "DAAE", city: "بجاية", name: "الصومام - عبان رمضان", wilaya: "بجاية", region: "north", type: "intl", x: 368, y: 78 },
+        { code: "GJL", icao: "DAAV", city: "جيجل", name: "فرحات عباس", wilaya: "جيجل", region: "north", type: "intl", x: 405, y: 72 },
+        { code: "QSF", icao: "DAAS", city: "سطيف", name: "8 ماي 1945 (عين أرنات)", wilaya: "سطيف", region: "north", type: "intl", x: 382, y: 108 },
+        { code: "CFK", icao: "DAOI", city: "الشلف", name: "أبو بكر بلقايد", wilaya: "الشلف", region: "north", type: "intl", x: 245, y: 92, alt: "QAS" },
+        { code: "BUJ", icao: "DAAD", city: "بوسعادة", name: "أولاد سيدي إبراهيم", wilaya: "المسيلة", region: "north", type: "dom", x: 332, y: 132 },
+
+        // الشرق (East)
+        { code: "CZL", icao: "DABC", city: "قسنطينة", name: "محمد بوضياف", wilaya: "قسنطينة", region: "east", type: "intl", x: 432, y: 92 },
+        { code: "AAE", icao: "DABB", city: "عنابة", name: "رابح بيطاط", wilaya: "عنابة", region: "east", type: "intl", x: 486, y: 68 },
+        { code: "BLJ", icao: "DABT", city: "باتنة", name: "مصطفى بن بولعيد", wilaya: "باتنة", region: "east", type: "dom", x: 422, y: 126 },
+        { code: "TEE", icao: "DABS", city: "تبسة", name: "الشيخ العربي التبسي", wilaya: "تبسة", region: "east", type: "intl", x: 492, y: 128 },
+        { code: "BSK", icao: "DAUB", city: "بسكرة", name: "محمد خيضر", wilaya: "بسكرة", region: "east", type: "dom", x: 410, y: 158 },
+        { code: "ELU", icao: "DAUO", city: "الوادي", name: "قمار", wilaya: "الوادي", region: "east", type: "dom", x: 448, y: 192 },
+        { code: "TGR", icao: "DAUK", city: "تقرت", name: "سيدي مهدي", wilaya: "تقرت", region: "east", type: "dom", x: 416, y: 205 },
+
+        // الغرب والهضاب (West & Highlands)
+        { code: "ORN", icao: "DAOO", city: "وهران", name: "أحمد بن بلة", wilaya: "وهران", region: "west", type: "intl", x: 162, y: 108 },
+        { code: "TLM", icao: "DAON", city: "تلمسان", name: "زناتة - مصالي الحاج", wilaya: "تلمسان", region: "west", type: "intl", x: 118, y: 136 },
+        { code: "MUW", icao: "DAOV", city: "معسكر", name: "غريس", wilaya: "معسكر", region: "west", type: "dom", x: 192, y: 130 },
+        { code: "TID", icao: "DAOB", city: "تيارت", name: "عبد الحفيظ بوصوف", wilaya: "تيارت", region: "west", type: "intl", x: 238, y: 134 },
+        { code: "MZW", icao: "DAAY", city: "المشرية", name: "المشرية", wilaya: "النعامة", region: "west", type: "dom", x: 154, y: 184 },
+        { code: "EBH", icao: "DAOY", city: "البيض", name: "البيض", wilaya: "البيض", region: "west", type: "dom", x: 208, y: 184 },
+        { code: "LOO", icao: "DAUL", city: "الأغواط", name: "مولاي أحمد مدغري", wilaya: "الأغواط", region: "west", type: "dom", x: 294, y: 170 },
+        { code: "HRM", icao: "DAFH", city: "حاسي الرمل", name: "تيلرمت", wilaya: "الأغواط", region: "west", type: "dom", x: 304, y: 192 },
+
+        // الجنوب والصحراء الكبرى (South & Sahara)
+        { code: "GHA", icao: "DAUG", city: "غرداية", name: "مفدي زكريا", wilaya: "غرداية", region: "south", type: "intl", x: 326, y: 214 },
+        { code: "OGX", icao: "DAUU", city: "ورقلة", name: "عين البيضاء", wilaya: "ورقلة", region: "south", type: "dom", x: 392, y: 226 },
+        { code: "HME", icao: "DAUH", city: "حاسي مسعود", name: "واد إرارة - كريم بلقاسم", wilaya: "ورقلة", region: "south", type: "intl", x: 428, y: 244 },
+        { code: "ELG", icao: "DAUE", city: "المنيعة", name: "القليعة (المنيعة)", wilaya: "المنيعة", region: "south", type: "dom", x: 296, y: 266 },
+        { code: "CBH", icao: "DAOR", city: "بشار", name: "بودغن بن علي لطفي", wilaya: "بشار", region: "south", type: "dom", x: 132, y: 238 },
+        { code: "TIN", icao: "DAOF", city: "تندوف", name: "الرائد فراج", wilaya: "تندوف", region: "south", type: "dom", x: 76, y: 312 },
+        { code: "TMX", icao: "DAUT", city: "تيميمون", name: "تيميمون", wilaya: "تيميمون", region: "south", type: "dom", x: 232, y: 292 },
+        { code: "AZR", icao: "DAUA", city: "أدرار", name: "توات الشيخ سيدي محمد", wilaya: "أدرار", region: "south", type: "intl", x: 204, y: 326 },
+        { code: "INZ", icao: "DAUI", city: "عين صالح", name: "عين صالح", wilaya: "عين صالح", region: "south", type: "dom", x: 306, y: 332 },
+        { code: "IAM", icao: "DAUZ", city: "عين أمناس", name: "زرزايتين", wilaya: "إيليزي", region: "south", type: "intl", x: 508, y: 312 },
+        { code: "VVZ", icao: "DAAP", city: "إيليزي", name: "تخاملت", wilaya: "إيليزي", region: "south", type: "dom", x: 472, y: 344 },
+        { code: "DJG", icao: "DAAJ", city: "جانت", name: "تيسكا", wilaya: "جانت", region: "south", type: "dom", x: 508, y: 386 },
+        { code: "TMR", icao: "DAAT", city: "تمنراست", name: "أقنار - الحاج باي", wilaya: "تمنراست", region: "south", type: "intl", x: 374, y: 408 },
+        { code: "BMW", icao: "DATM", city: "برج باجي مختار", name: "برج باجي مختار", wilaya: "برج باجي مختار", region: "south", type: "dom", x: 256, y: 422 },
+        { code: "INF", icao: "DATG", city: "عين قزام", name: "عين قزام", wilaya: "عين قزام", region: "south", type: "dom", x: 392, y: 454 }
       ];
 
       const AIRLINES = {
-        AH: { code: "AH", name: "الخطوط الجوية الجزائرية", short: "الجوية الجزائرية", accent: "var(--chart-1)" },
-        SF: { code: "SF", name: "طيران الطاسيلي", short: "الطاسيلي", accent: "var(--chart-2)" }
+        AH: { code: "AH", name: "الخطوط الجوية الجزائرية", short: "الجوية الجزائرية", en: "Air Algérie", accent: "var(--chart-1)", url: "https://airalgerie.dz/ar/" },
+        SF: { code: "SF", name: "الخطوط الجوية الداخلية", short: "الخطوط الداخلية", en: "Domestic Airlines", accent: "var(--chart-2)", url: "https://fly.domesticairlines.dz/" }
       };
 
       const DEALS = [
@@ -756,7 +819,9 @@
       };
 
       const REGIONS = [
-        { id: "all", label: "الكل" },
+        { id: "all", label: "الكل (36)" },
+        { id: "intl", label: "دولي (12)" },
+        { id: "dom", label: "داخلي (24)" },
         { id: "north", label: "الشمال" },
         { id: "east", label: "الشرق" },
         { id: "west", label: "الغرب" },
@@ -838,7 +903,7 @@
         const out = [];
         for (let i = 0; i < count; i++) {
           const fs = hash(`${fromCode}-${toCode}-${dateIso}-${i}`);
-          const airlineCode = (i + fs) % 3 === 0 ? "SF" : "AH";
+          const airlineCode = (i % 2 === 0) ? "AH" : "SF";
           const airline = AIRLINES[airlineCode];
           const depMins = slots[i] + ((fs % 35) - 15);
           const dur = baseDur + (airlineCode === "SF" && baseDur < 95 ? 10 : (fs % 11) - 5);
@@ -927,7 +992,10 @@
         returnDate: todayPlus(7),
         adults: 1,
         children: 0,
+        infants: 0,
         cabin: "economy",
+        preferredAirline: "all",
+        exploreQuery: "",
 
         selectingLeg: "outbound",
         flights: [],
@@ -998,12 +1066,13 @@
         const unit = outP + inP;
         const adultsCost = unit * state.adults;
         const childrenCost = Math.round(unit * 0.75) * state.children;
-        const subtotal = adultsCost + childrenCost;
+        const infantsCost = Math.round(unit * 0.15) * state.infants;
+        const subtotal = adultsCost + childrenCost + infantsCost;
         const seatFees = state.passengers.reduce((s, p) => s + (p.seatFee || 0), 0);
         const taxes = Math.round(subtotal * 0.12 / 100) * 100;
         const discount = state.appliedPromo ? Math.round(subtotal * state.appliedPromo.discount / 100) * 100 : 0;
         const total = Math.max(0, subtotal + seatFees + taxes - discount);
-        return { adultsCost, childrenCost, subtotal, seatFees, taxes, discount, total };
+        return { adultsCost, childrenCost, infantsCost, subtotal, seatFees, taxes, discount, total };
       }
 
       function initPassengers() {
@@ -1069,7 +1138,7 @@
                 <img src="./icon-192.png" alt="" class="w-8 h-8 rounded-xl shadow-sm" />
                 <div class="leading-tight">
                   <div class="text-sm font-bold text-[var(--fg)]">أجواء</div>
-                  <div class="text-xs text-[var(--muted)]">الطيران الداخلي</div>
+                  <div class="text-xs text-[var(--muted)]">الجوية والداخلية · 36 مطاراً</div>
                 </div>
               </div>
             `,
@@ -1240,8 +1309,16 @@
 
         const parts = [`${state.adults} ${state.adults === 1 ? "بالغ" : "بالغين"}`];
         if (state.children > 0) parts.push(`${state.children} طفل`);
+        if (state.infants > 0) parts.push(`${state.infants} رضيع`);
         parts.push(state.cabin === "business" ? "أعمال" : "اقتصادية");
         $("homePaxText").textContent = parts.join(" · ");
+
+        document.querySelectorAll(".home-air-btn").forEach(b => {
+          const act = b.dataset.homeAir === state.preferredAirline;
+          b.className = act
+            ? "home-air-btn h-9 rounded-xl border border-[var(--primary)] tint-primary text-[var(--primary)] text-xs font-bold transition-all"
+            : "home-air-btn h-9 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--muted)] text-xs font-bold transition-all";
+        });
 
         // Upcoming trip wallet card
         const upcoming = state.bookings.find(b => b.status === "confirmed");
@@ -1310,7 +1387,7 @@
         });
 
         // Quick route chips
-        const quicks = [["ALG", "ORN"], ["ALG", "CZL"], ["ALG", "AAE"], ["ALG", "TMR"]];
+        const quicks = [["ALG", "ORN"], ["ALG", "HME"], ["ALG", "CZL"], ["ALG", "TMR"], ["ORN", "AAE"], ["ALG", "DJG"]];
         $("quickRoutesList").innerHTML = quicks.map(([f, t]) => `
           <button type="button" data-quick="${f}-${t}" class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl px-3 py-3 text-right active:scale-[0.97] transition-transform">
             <div class="text-xs font-bold text-[var(--fg)]">${getAirport(f).city} ← ${getAirport(t).city}</div>
@@ -1327,28 +1404,45 @@
       }
 
       function openAirportPicker(mode) {
-        const title = mode === "origin" ? "اختر مطار المغادرة" : "اختر الوجهة";
+        const title = mode === "origin" ? "اختر مطار المغادرة (36 مطاراً)" : "اختر الوجهة (36 مطاراً)";
         const current = mode === "origin" ? state.from : state.to;
+        let filterCat = "all";
         openSheet(title, `
-          <input id="airportSearchInput" type="search" placeholder="ابحث باسم المدينة أو الرمز (مثل ALG)..." class="app-input w-full h-11 px-3.5 rounded-xl text-sm" />
+          <input id="airportSearchInput" type="search" placeholder="ابحث بالمدينة، الولاية، اسم المطار أو الرمز..." class="app-input w-full h-11 px-3.5 rounded-xl text-sm" />
+          <div id="pickerCatChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${[["all","الكل"],["intl","دولي"],["dom","وطني"],["north","الشمال"],["east","الشرق"],["west","الغرب"],["south","الجنوب"]].map(([id,lbl]) =>
+              `<button type="button" data-pcat="${id}" class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition-colors ${id === "all" ? "bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-fg)]" : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--muted)]"}">${lbl}</button>`
+            ).join("")}
+          </div>
           <div id="airportPickerList" class="space-y-1.5 pt-1"></div>
         `, (body) => {
           const inp = body.querySelector("#airportSearchInput");
           const listEl = body.querySelector("#airportPickerList");
           const draw = (q = "") => {
             const qq = q.trim().toLowerCase();
-            const items = AIRPORTS.filter(a =>
-              !qq || a.city.includes(q.trim()) || a.name.includes(q.trim()) || a.code.toLowerCase().includes(qq)
-            );
+            const items = AIRPORTS.filter(a => {
+              const catOk = filterCat === "all" || a.region === filterCat || a.type === filterCat;
+              if (!catOk) return false;
+              if (!qq) return true;
+              return a.city.includes(q.trim()) ||
+                a.name.includes(q.trim()) ||
+                a.wilaya.includes(q.trim()) ||
+                a.code.toLowerCase().includes(qq) ||
+                a.icao.toLowerCase().includes(qq) ||
+                (a.alt && a.alt.toLowerCase().includes(qq));
+            });
             listEl.innerHTML = items.map(a => `
               <button type="button" data-pick="${a.code}" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-right transition-colors ${a.code === current ? "tint-primary" : "hover:bg-[var(--surface-2)]"}">
-                <div>
-                  <div class="text-sm font-bold text-[var(--fg)]">${a.city}</div>
-                  <div class="text-xs text-[var(--muted)]">مطار ${a.name}</div>
+                <div class="min-w-0 flex-1 pl-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-sm font-bold text-[var(--fg)]">${a.city}</span>
+                    <span class="text-xs px-1.5 py-0.5 rounded-md ${a.type === "intl" ? "tint-primary text-[var(--primary)]" : "bg-[var(--surface-2)] text-[var(--muted)]"}">${a.type === "intl" ? "دولي" : "داخلي"}</span>
+                  </div>
+                  <div class="text-xs text-[var(--muted)] truncate mt-0.5">مطار ${a.name} · ${a.icao}</div>
                 </div>
-                <span class="px-2 py-1 rounded-lg bg-[var(--surface-2)] font-mono text-xs font-bold text-[var(--primary)]">${a.code}</span>
+                <span class="px-2 py-1 rounded-lg bg-[var(--surface-2)] font-mono text-xs font-bold text-[var(--primary)] shrink-0">${a.code}</span>
               </button>
-            `).join("") || `<div class="text-center text-xs text-[var(--muted)] py-6">لا توجد نتائج مطابقة</div>`;
+            `).join("") || `<div class="text-center text-xs text-[var(--muted)] py-6">لا توجد مطارات مطابقة</div>`;
             listEl.querySelectorAll("[data-pick]").forEach(btn => {
               btn.addEventListener("click", () => {
                 if (mode === "origin") state.from = btn.dataset.pick;
@@ -1358,6 +1452,15 @@
               });
             });
           };
+          body.querySelectorAll("[data-pcat]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              filterCat = btn.dataset.pcat;
+              body.querySelectorAll("[data-pcat]").forEach(x => {
+                x.className = `shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition-colors ${x.dataset.pcat === filterCat ? "bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-fg)]" : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--muted)]"}`;
+              });
+              draw(inp.value);
+            });
+          });
           draw();
           inp.addEventListener("input", () => draw(inp.value));
           setTimeout(() => inp.focus(), 180);
@@ -1389,6 +1492,17 @@
                 <button type="button" data-inc="children" class="w-9 h-9 rounded-xl bg-[var(--surface-2)] font-bold text-base">+</button>
               </div>
             </div>
+            <div class="flex items-center justify-between py-1 border-t border-[var(--border)] pt-3">
+              <div>
+                <div class="text-sm font-bold text-[var(--fg)]">رضّع</div>
+                <div class="text-xs text-[var(--muted)]">أقل من سنتين (خصم 85%)</div>
+              </div>
+              <div class="flex items-center gap-3">
+                <button type="button" data-dec="infants" class="w-9 h-9 rounded-xl bg-[var(--surface-2)] font-bold text-base">−</button>
+                <span id="shInfants" class="w-5 text-center font-bold tabular-nums">${state.infants}</span>
+                <button type="button" data-inc="infants" class="w-9 h-9 rounded-xl bg-[var(--surface-2)] font-bold text-base">+</button>
+              </div>
+            </div>
             <div class="border-t border-[var(--border)] pt-3 space-y-2">
               <div class="text-xs font-bold text-[var(--muted)]">درجة السفر</div>
               <div class="grid grid-cols-2 gap-2">
@@ -1400,17 +1514,23 @@
           </div>
         `, (body) => {
           body.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => {
-            if (paxCount() >= 6) return toast("الحد الأقصى 6 مسافرين");
-            state[b.dataset.inc]++;
+            const k = b.dataset.inc;
+            if (k === "infants") {
+              if (state.infants >= state.adults) return toast("رضيع واحد كحد أقصى لكل بالغ");
+            } else if (paxCount() >= 6) return toast("الحد الأقصى 6 مسافرين");
+            state[k]++;
             body.querySelector("#shAdults").textContent = state.adults;
             body.querySelector("#shChildren").textContent = state.children;
+            if (body.querySelector("#shInfants")) body.querySelector("#shInfants").textContent = state.infants;
           }));
           body.querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => {
             const k = b.dataset.dec;
             if (state[k] > (k === "adults" ? 1 : 0)) {
               state[k]--;
+              if (state.infants > state.adults) state.infants = state.adults;
               body.querySelector("#shAdults").textContent = state.adults;
               body.querySelector("#shChildren").textContent = state.children;
+            if (body.querySelector("#shInfants")) body.querySelector("#shInfants").textContent = state.infants;
             }
           }));
           body.querySelectorAll("[data-cab]").forEach(b => b.addEventListener("click", () => {
@@ -1440,7 +1560,7 @@
         state.selectedOutbound = null;
         state.selectedInbound = null;
         state.sortBy = "cheapest";
-        state.airlineFilter = "all";
+        state.airlineFilter = state.preferredAirline || "all";
         state.timeFilter = "all";
         loadLegFlights();
         go("results");
@@ -1463,27 +1583,37 @@
         }));
 
         const hub = getAirport(state.mapHub);
-        $("mapHubLabel").textContent = `من ${hub.city}`;
+        $("mapHubLabel").textContent = `من ${hub.city} (${hub.code})`;
         $("exploreListTitle").textContent = `وجهات من ${hub.city} (${hub.code})`;
 
-        const visible = state.mapRegion === "all" ? AIRPORTS : AIRPORTS.filter(a => a.region === state.mapRegion || a.code === hub.code);
+        const q = (state.exploreQuery || "").trim();
+        const ql = q.toLowerCase();
+        const visible = AIRPORTS.filter(a => {
+          const catOk = state.mapRegion === "all" || a.region === state.mapRegion || a.type === state.mapRegion || a.code === hub.code;
+          if (!catOk) return false;
+          if (!q) return true;
+          return a.city.includes(q) || a.name.includes(q) || a.wilaya.includes(q) || a.code.toLowerCase().includes(ql) || a.icao.toLowerCase().includes(ql);
+        });
+
         const poly = "M86,128 L160,104 L268,78 L345,70 L452,66 L502,68 L516,135 L506,220 L535,342 L512,402 L442,438 L372,452 L290,415 L196,356 L108,266 L80,206 Z";
+        const majorLabels = new Set(["ALG", "ORN", "CZL", "AAE", "TMR", "DJG", "HME", "CBH", "TIN", "GHA", "AZR", "BMW", "INF", "TLM"]);
 
         const lines = AIRPORTS.filter(a => a.code !== hub.code).map(a => {
           const hi = visible.some(v => v.code === a.code);
-          const mx = (hub.x + a.x) / 2, my = (hub.y + a.y) / 2 - 20;
-          return `<path d="M${hub.x},${hub.y} Q${mx},${my} ${a.x},${a.y}" fill="none" stroke="var(--primary)" stroke-width="${hi ? 2 : 0.8}" stroke-opacity="${hi ? 0.55 : 0.12}" stroke-dasharray="${hi ? "4 3" : "none"}"/>`;
+          const mx = (hub.x + a.x) / 2, my = (hub.y + a.y) / 2 - 18;
+          return `<path d="M${hub.x},${hub.y} Q${mx},${my} ${a.x},${a.y}" fill="none" stroke="var(--primary)" stroke-width="${hi ? 1.4 : 0.4}" stroke-opacity="${hi ? 0.32 : 0.06}"/>`;
         }).join("");
 
         const nodes = AIRPORTS.map(a => {
           const isHub = a.code === hub.code;
           const hi = visible.some(v => v.code === a.code);
-          const ly = a.y < 95 ? a.y - 12 : a.y + 21;
+          const showLabel = isHub || (majorLabels.has(a.code) && hi);
+          const ly = a.y < 95 ? a.y - 11 : a.y + 18;
           return `
-            <g data-hub="${a.code}" style="cursor:pointer" opacity="${hi ? 1 : 0.28}">
-              <circle cx="${a.x}" cy="${a.y}" r="${isHub ? 14 : 9}" fill="var(--primary)" fill-opacity="${isHub ? 0.22 : 0.08}"/>
-              <circle cx="${a.x}" cy="${a.y}" r="${isHub ? 7 : 5}" fill="${isHub ? "var(--primary)" : "var(--surface)"}" stroke="var(--primary)" stroke-width="2.2"/>
-              <text x="${a.x}" y="${ly}" text-anchor="middle" font-size="14" font-weight="${isHub ? 700 : 600}" fill="var(--fg)">${a.city}</text>
+            <g data-hub="${a.code}" style="cursor:pointer" opacity="${hi ? 1 : 0.2}">
+              <circle cx="${a.x}" cy="${a.y}" r="${isHub ? 12 : (a.type === "intl" ? 7 : 5)}" fill="${a.type === "intl" ? "var(--primary)" : "var(--chart-2)"}" fill-opacity="${isHub ? 0.28 : 0.14}"/>
+              <circle cx="${a.x}" cy="${a.y}" r="${isHub ? 6.5 : (a.type === "intl" ? 4.2 : 3.2)}" fill="${isHub ? "var(--primary)" : "var(--surface)"}" stroke="${a.type === "intl" ? "var(--primary)" : "var(--chart-2)"}" stroke-width="2"/>
+              ${showLabel ? `<text x="${a.x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${isHub ? 700 : 600}" fill="var(--fg)">${a.city}</text>` : ""}
             </g>
           `;
         }).join("");
@@ -1498,19 +1628,23 @@
         }));
 
         const dests = visible.filter(a => a.code !== hub.code);
-        $("exploreCount").textContent = `${dests.length} وجهة`;
+        $("exploreCount").textContent = `${dests.length} مطار`;
         $("exploreRoutesList").innerHTML = dests.map(d => `
           <button type="button" data-go-dest="${d.code}" class="w-full bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-3.5 flex items-center justify-between text-right active:scale-[0.98] transition-transform">
-            <div>
-              <div class="text-sm font-bold text-[var(--fg)]">${d.city} <span class="text-xs font-mono text-[var(--muted)]">${d.code}</span></div>
-              <div class="text-xs text-[var(--muted)] mt-0.5 tabular-nums">مطار ${d.name} · ${fmtDur(estDur(hub, d))}</div>
+            <div class="min-w-0 flex-1 pl-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-bold text-[var(--fg)]">${d.city}</span>
+                <span class="text-xs font-mono font-bold text-[var(--primary)]">${d.code}</span>
+                <span class="text-xs px-1.5 py-0.5 rounded-md ${d.type === "intl" ? "tint-primary text-[var(--primary)]" : "bg-[var(--surface-2)] text-[var(--muted)]"}">${d.type === "intl" ? "دولي" : "داخلي"}</span>
+              </div>
+              <div class="text-xs text-[var(--muted)] mt-0.5 truncate tabular-nums">مطار ${d.name} · ${d.icao} · ${fmtDur(estDur(hub, d))}</div>
             </div>
-            <div class="text-left">
-              <div class="text-xs text-[var(--muted)]">ابتداءً من</div>
+            <div class="text-left shrink-0">
+              <div class="text-xs text-[var(--muted)]">من</div>
               <div class="text-sm font-bold text-[var(--primary)] tabular-nums">${fmtPrice(estFare(hub, d, state.departDate))}</div>
             </div>
           </button>
-        `).join("");
+        `).join("") || `<div class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 text-center text-xs text-[var(--muted)]">لا توجد مطارات مطابقة للبحث</div>`;
         $("exploreRoutesList").querySelectorAll("[data-go-dest]").forEach(b => b.addEventListener("click", () => {
           state.from = state.mapHub;
           state.to = b.dataset.goDest;
@@ -1554,6 +1688,35 @@
           } else state.returnDate = b.dataset.d;
           loadLegFlights();
           renderHeader();
+          renderResults();
+        }));
+
+        // Side-by-side airline comparison bar
+        const ahFlights = state.flights.filter(x => x.airlineCode === "AH");
+        const sfFlights = state.flights.filter(x => x.airlineCode === "SF");
+        const ahMin = ahFlights.length ? Math.min(...ahFlights.map(x => x.adultPrice)) : null;
+        const sfMin = sfFlights.length ? Math.min(...sfFlights.map(x => x.adultPrice)) : null;
+        $("airlineCompareBar").innerHTML = [
+          { code: "AH", name: "الجوية الجزائرية", count: ahFlights.length, min: ahMin, color: "var(--chart-1)" },
+          { code: "SF", name: "الخطوط الداخلية", count: sfFlights.length, min: sfMin, color: "var(--chart-2)" }
+        ].map(c => {
+          const active = state.airlineFilter === c.code;
+          const isCheaper = c.min !== null && (c.code === "AH" ? (sfMin === null || c.min <= sfMin) : (ahMin === null || c.min < ahMin));
+          return `
+            <button type="button" data-cmp-air="${c.code}" class="rounded-2xl border p-2.5 text-right transition-all ${active ? "border-[var(--primary)] tint-primary" : "border-[var(--border)] bg-[var(--surface)]"}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-[var(--fg)] truncate">${c.name}</span>
+                <span class="text-xs font-mono font-bold px-1.5 py-0.5 rounded" style="background:color-mix(in srgb,${c.color} 15%,transparent);color:${c.color}">${c.code}</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span class="text-xs text-[var(--muted)] tabular-nums">${c.count} رحلات</span>
+                <span class="text-xs font-bold tabular-nums ${isCheaper ? "text-[var(--success)]" : "text-[var(--fg)]"}">${c.min ? fmtPrice(c.min) : "—"}</span>
+              </div>
+            </button>
+          `;
+        }).join("");
+        $("airlineCompareBar").querySelectorAll("[data-cmp-air]").forEach(b => b.addEventListener("click", () => {
+          state.airlineFilter = state.airlineFilter === b.dataset.cmpAir ? "all" : b.dataset.cmpAir;
           renderResults();
         }));
 
@@ -1638,7 +1801,8 @@
               <div class="p-3 rounded-xl bg-[var(--surface-2)] flex justify-between"><span class="text-[var(--muted)]">الضيافة</span><span class="font-bold">${f.meal}</span></div>
               <div class="p-3 rounded-xl bg-[var(--surface-2)] flex justify-between"><span class="text-[var(--muted)]">المحطة</span><span class="font-bold">${f.terminal}</span></div>
               <div class="p-3 rounded-xl bg-[var(--surface-2)] flex justify-between"><span class="text-[var(--muted)]">التعديل</span><span class="font-bold">${f.refundable ? "مجاني" : "رسوم 1,500 دج"}</span></div>
-              <button type="button" id="sheetSelectFlight" class="w-full h-11 rounded-2xl bg-[var(--primary)] text-[var(--primary-fg)] text-sm font-bold mt-2">اختيار هذه الرحلة (${fmtPrice(f.adultPrice)})</button>
+              <button type="button" id="sheetSelectFlight" class="w-full h-11 rounded-2xl bg-[var(--primary)] text-[var(--primary-fg)] text-sm font-bold mt-2">احجز الآن في التطبيق (${fmtPrice(f.adultPrice)})</button>
+              <a href="${AIRLINES[f.airlineCode].url}" target="_blank" rel="noopener noreferrer" class="w-full h-10 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] text-[var(--fg)] text-xs font-bold flex items-center justify-center gap-1.5">الموقع الرسمي لـ ${AIRLINES[f.airlineCode].short} ↗</a>
             </div>
           `, (body) => {
             body.querySelector("#sheetSelectFlight").addEventListener("click", () => { closeSheet(); pickFlight(f); });
@@ -1817,6 +1981,7 @@
         const p = calcPricing();
         $("payBreakdownBox").innerHTML = `
           <div class="flex justify-between text-[var(--muted)]"><span>التذاكر (${paxCount()} مسافر)</span><span class="font-bold text-[var(--fg)] tabular-nums">${fmtPrice(p.subtotal)}</span></div>
+          ${p.infantsCost > 0 ? `<div class="flex justify-between text-[var(--muted)]"><span>رضّع (${state.infants})</span><span class="font-bold text-[var(--fg)] tabular-nums">${fmtPrice(p.infantsCost)}</span></div>` : ""}
           ${p.seatFees > 0 ? `<div class="flex justify-between text-[var(--muted)]"><span>رسوم المقاعد</span><span class="font-bold text-[var(--fg)] tabular-nums">${fmtPrice(p.seatFees)}</span></div>` : ""}
           <div class="flex justify-between text-[var(--muted)]"><span>الضرائب ورسوم المطار</span><span class="font-bold text-[var(--fg)] tabular-nums">${fmtPrice(p.taxes)}</span></div>
           ${p.discount > 0 ? `<div class="flex justify-between text-[var(--success)] font-bold"><span>الخصم</span><span class="tabular-nums">− ${fmtPrice(p.discount)}</span></div>` : ""}
@@ -2079,6 +2244,14 @@
         $("returnDate").addEventListener("change", e => state.returnDate = e.target.value);
         $("searchBtn").addEventListener("click", startSearch);
         $("homeGoExplore").addEventListener("click", () => go("explore"));
+        document.querySelectorAll(".home-air-btn").forEach(b => b.addEventListener("click", () => {
+          state.preferredAirline = b.dataset.homeAir;
+          renderHome();
+        }));
+        $("exploreSearchInput").addEventListener("input", e => {
+          state.exploreQuery = e.target.value;
+          renderExplore();
+        });
 
         // Results pills
         $("changeOutBtn").addEventListener("click", () => {
